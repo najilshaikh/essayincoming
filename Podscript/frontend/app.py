@@ -1,0 +1,181 @@
+import sys
+import os
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+#print("🐍 Running with:", sys.executable)
+#print("🔢 Python version:", sys.version)
+from flask import Flask, render_template, request, Response, jsonify
+import os
+import markdown
+import json
+import uuid
+import threading
+import time
+from backend.transcribe_to_ebook import (
+    generate_ebook_content,
+    transcribe_audio,
+    download_youtube_audio  # make sure this exists in transcribe_to_ebook.py
+)
+
+import backend.transcribe_to_ebook as t
+print("Loaded from:", t.__file__)
+
+app = Flask(__name__)
+
+# Progress tracking
+progress_data = {}
+
+@app.route('/progress/<task_id>')
+def progress_stream(task_id):
+    def generate():
+        while True:
+            if task_id in progress_data:
+                data = progress_data[task_id]
+                yield f"data: {json.dumps(data)}\n\n"
+                if data.get('complete'):
+                    # Don't delete immediately - let the client redirect first
+                    break
+            else:
+                # Task not found
+                yield f"data: {json.dumps({'error': 'Task not found', 'complete': True})}\n\n"
+                break
+            time.sleep(0.5)
+    
+    return Response(generate(), mimetype='text/event-stream')
+
+@app.route("/", methods=["GET", "POST"])
+def index():
+    if request.method == "POST":
+        # Generate unique task ID
+        task_id = str(uuid.uuid4())
+        
+        # Get form data
+        youtube_url = request.form.get("youtube_url", "").strip()
+        audio_file = request.files.get("audio_file")
+        instructions = request.form.get("instructions", "").strip()
+        
+        # Debug logging
+        print(f"Debug - YouTube URL: '{youtube_url}'")
+        print(f"Debug - Audio file: {audio_file}")
+        print(f"Debug - Audio filename: {audio_file.filename if audio_file else 'None'}")
+        
+        # Validation
+        if youtube_url and audio_file and audio_file.filename:
+            return jsonify({'error': "Please provide either an audio file OR a YouTube link, not both."})
+        
+        if not youtube_url and not (audio_file and audio_file.filename):
+            return jsonify({'error': "Please provide an audio file or a YouTube link."})
+        
+        # Handle file upload before threading (files can't be passed to threads)
+        uploaded_filepath = None
+        if audio_file and audio_file.filename:
+            uploaded_filepath = os.path.join("uploads", audio_file.filename)
+            os.makedirs("uploads", exist_ok=True)
+            audio_file.save(uploaded_filepath)
+        
+        # Initialize progress tracking
+        progress_data[task_id] = {'progress': 0, 'status': 'Starting...', 'complete': False}
+        
+        # Start background processing
+        thread = threading.Thread(target=process_audio_background, 
+                                args=(task_id, youtube_url, uploaded_filepath, instructions))
+        thread.start()
+        
+        # Return task ID to client
+        return jsonify({'task_id': task_id})
+    
+    return render_template("index.html")
+
+def process_audio_background(task_id, youtube_url, uploaded_filepath, instructions):
+    try:
+        # Update progress callback
+        def update_progress(progress, status):
+            progress_data[task_id] = {'progress': progress, 'status': status, 'complete': False}
+        
+        update_progress(5, "Processing request...")
+        
+        # Handle YouTube input
+        video_title = None
+        filepath = None
+        
+        if youtube_url:
+            update_progress(10, "Downloading from YouTube...")
+            try:
+                filepath, video_title = download_youtube_audio(youtube_url)
+            except Exception as e:
+                progress_data[task_id] = {'error': f"Download failed: {str(e)}", 'complete': True}
+                return
+        
+        # Handle uploaded file input
+        elif uploaded_filepath:
+            update_progress(10, "Processing uploaded file...")
+            filepath = uploaded_filepath
+        
+        update_progress(15, "Preparing for transcription...")
+        
+        # Check file size
+        file_size = os.path.getsize(filepath)
+        if file_size > 24 * 1024 * 1024:  # 24MB
+            update_progress(20, "Large file detected - preparing chunks...")
+        else:
+            update_progress(20, "Starting transcription...")
+        
+        # Transcribe with progress updates
+        transcript = transcribe_audio(filepath, lambda prog, status: update_progress(prog, status))
+        
+        update_progress(80, "Generating summary...")
+        
+        # Generate content
+        ebook_text = generate_ebook_content(transcript, user_instructions=instructions, video_title=video_title)
+        
+        update_progress(95, "Formatting content...")
+        
+        # Convert Markdown to HTML
+        html_content = markdown.markdown(ebook_text, extensions=['extra'])
+        
+        # Clean up
+        if os.path.exists(filepath):
+            os.remove(filepath)
+        
+        update_progress(100, "Complete!")
+        
+        # Mark as complete with result
+        progress_data[task_id] = {
+            'progress': 100, 
+            'status': 'Complete!', 
+            'complete': True,
+            'result': html_content
+        }
+        
+    except Exception as e:
+        progress_data[task_id] = {'error': str(e), 'complete': True}
+
+
+
+@app.route('/result/<task_id>')
+def get_result(task_id):
+    print(f"Debug - Result route called for task_id: {task_id}")
+    print(f"Debug - Available tasks: {list(progress_data.keys())}")
+    
+    if task_id in progress_data:
+        data = progress_data[task_id]
+        print(f"Debug - Task data: {data}")
+        
+        if data.get('complete'):
+            # Clean up after serving result
+            del progress_data[task_id]
+            
+            if 'result' in data:
+                print("Debug - Serving result via viewer.html")
+                return render_template("viewer.html", content=data['result'])
+            elif 'error' in data:
+                print("Debug - Serving error via index.html")
+                return render_template("index.html", error=data['error'])
+        else:
+            print("Debug - Task not complete yet")
+            return render_template("index.html", error="Processing not complete yet")
+    
+    print("Debug - Task not found")
+    return render_template("index.html", error="Task not found or not complete")
+
+if __name__ == "__main__":
+    app.run(host='0.0.0.0', port=5000, debug=True)
