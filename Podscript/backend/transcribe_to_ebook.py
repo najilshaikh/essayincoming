@@ -1,4 +1,5 @@
 import os
+from dotenv import load_dotenv
 import openai
 from reportlab.lib.pagesizes import LETTER
 from reportlab.lib.styles import getSampleStyleSheet
@@ -10,8 +11,10 @@ import tempfile
 import concurrent.futures
 import threading
 
+# Load environment variables from .env file
+load_dotenv()
 
-openai.api_key = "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"
+openai.api_key = os.getenv("OPENAI_API_KEY")
 audio_path="Podscript\\backend\\audio\\Steve Jobs Secrets of Life.mp3"
 def transcribe_audio(audio_path, progress_callback=None):
     """Transcribe an audio file to text using Whisper, handling large files by chunking."""
