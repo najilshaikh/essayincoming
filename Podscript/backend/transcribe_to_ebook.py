@@ -15,7 +15,7 @@ import threading
 load_dotenv()
 
 openai.api_key = os.getenv("OPENAI_API_KEY")
-audio_path="Podscript\\backend\\audio\\Steve Jobs Secrets of Life.mp3"
+audio_path="Resonote\\backend\\audio\\Steve Jobs Secrets of Life.mp3"
 def transcribe_audio(audio_path, progress_callback=None):
     """Transcribe an audio file to text using Whisper, handling large files by chunking."""
     
