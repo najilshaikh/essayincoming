@@ -53,7 +53,7 @@ def index():
         audio_file = request.files.get("audio_file")
         instructions = request.form.get("instructions", "").strip()
         
-        # Debug logging
+        #debug logging
         print(f"Debug - YouTube URL: '{youtube_url}'")
         print(f"Debug - Audio file: {audio_file}")
         print(f"Debug - Audio filename: {audio_file.filename if audio_file else 'None'}")
@@ -132,9 +132,10 @@ def process_audio_background(task_id, youtube_url, uploaded_filepath, instructio
         # Convert Markdown to HTML
         html_content = markdown.markdown(ebook_text, extensions=['extra'])
         
-        # Clean up
-        if os.path.exists(filepath):
+        # Clean up audio file (uploaded or downloaded)
+        if filepath and os.path.exists(filepath):
             os.remove(filepath)
+            print(f"Cleaned up audio file: {filepath}")
         
         update_progress(100, "Complete!")
         
