@@ -239,8 +239,7 @@ def download_youtube_audio(youtube_url, output_folder="downloads"):
     try:
         os.makedirs(output_folder, exist_ok=True)
         
-        # Get the directory where this script is located
-        script_dir = os.path.dirname(os.path.abspath(__file__))
+        # Find cookies.txt in the project root (vscode/)
         project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         cookies_path = os.path.join(project_root, 'cookies.txt')
         
@@ -254,7 +253,7 @@ def download_youtube_audio(youtube_url, output_folder="downloads"):
             }],
         }
         
-        # Add cookies if file exists
+        # Add cookies if file exists in root
         if os.path.exists(cookies_path):
             ydl_opts['cookiefile'] = cookies_path
             print(f"🍪 Using cookies from: {cookies_path}")
