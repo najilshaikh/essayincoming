@@ -1,10 +1,25 @@
-import sys
+from dotenv import load_dotenv
+from pathlib import Path
 import os
+
+# Load .env FIRST before anything else
+env_path = Path(__file__).parent.parent.parent / '.env'
+load_dotenv(dotenv_path=env_path, override=True)
+
+# Debug output
+print(f"🔑 Loading .env from: {env_path}")
+api_key = os.getenv('OPENAI_API_KEY')
+if api_key:
+    print(f"🔑 API Key loaded: YES")
+    print(f"🔑 API Key starts with: {api_key[:20]}...")
+else:
+    print(f"🔑 API Key loaded: NO - NOT FOUND!")
+
+import sys
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 #print("🐍 Running with:", sys.executable)
 #print("🔢 Python version:", sys.version)
 from flask import Flask, render_template, request, Response, jsonify
-import os
 import markdown
 import json
 import uuid
