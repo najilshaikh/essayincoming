@@ -234,40 +234,53 @@ def save_as_EPUB(transcript_text, filename="Podscribe/backend/output/ebook.epub"
     except Exception as e:
         print("Failed to save as EPUB")
 
-def download_youtube_audio(url, output_dir="downloads"):
-    os.makedirs(output_dir, exist_ok=True)
-    output_path = os.path.join(output_dir, "%(title)s.%(ext)s")
-
-    ydl_opts = {
-        "format": "worstaudio/worst",  # Download lower quality for speed
-        "outtmpl": output_path,
-        "postprocessors": [{
-            "key": "FFmpegExtractAudio",
-            "preferredcodec": "mp3",
-            "preferredquality": "64",  # Lower quality for faster processing
-        }],
-        "quiet": False,  # Show more details for debugging
-        "no_warnings": False,
-        "extract_flat": False,
-    }
-
-    max_retries = 3
-    for attempt in range(max_retries):
-        try:
-            print(f"Attempt {attempt + 1} to download: {url}")
-            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                info = ydl.extract_info(url, download=True)
-                filename = ydl.prepare_filename(info)
-                video_title = info.get('title', 'Unknown Video')
-                audio_file = os.path.splitext(filename)[0] + ".mp3"
-                print(f"Successfully downloaded: {video_title}")
-                return audio_file, video_title
-        except Exception as e:
-            print(f"Attempt {attempt + 1} failed: {str(e)}")
-            if attempt == max_retries - 1:  # Last attempt
-                raise Exception(f"Failed to download after {max_retries} attempts. Last error: {str(e)}")
-            import time
-            time.sleep(2)  # Wait 2 seconds before retry
+def download_youtube_audio(youtube_url, output_folder="downloads"):
+    """Downloads audio from a YouTube URL and returns (filepath, video_title)."""
+    try:
+        os.makedirs(output_folder, exist_ok=True)
+        
+        # Get the directory where this script is located
+        script_dir = os.path.dirname(os.path.abspath(__file__))
+        project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        cookies_path = os.path.join(project_root, 'cookies.txt')
+        
+        ydl_opts = {
+            'format': 'bestaudio/best',
+            'outtmpl': os.path.join(output_folder, '%(title)s.%(ext)s'),
+            'postprocessors': [{
+                'key': 'FFmpegExtractAudio',
+                'preferredcodec': 'mp3',
+                'preferredquality': '192',
+            }],
+        }
+        
+        # Add cookies if file exists
+        if os.path.exists(cookies_path):
+            ydl_opts['cookiefile'] = cookies_path
+            print(f"🍪 Using cookies from: {cookies_path}")
+        else:
+            print(f"⚠️ Warning: cookies.txt not found at {cookies_path}")
+        
+        max_retries = 3
+        for attempt in range(max_retries):
+            try:
+                print(f"Attempt {attempt + 1} to download: {youtube_url}")
+                with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                    info = ydl.extract_info(youtube_url, download=True)
+                    filename = ydl.prepare_filename(info)
+                    video_title = info.get('title', 'Unknown Video')
+                    audio_file = os.path.splitext(filename)[0] + ".mp3"
+                    print(f"Successfully downloaded: {video_title}")
+                    return audio_file, video_title
+            except Exception as e:
+                print(f"Attempt {attempt + 1} failed: {str(e)}")
+                if attempt == max_retries - 1:  # Last attempt
+                    raise Exception(f"Failed to download after {max_retries} attempts. Last error: {str(e)}")
+                import time
+                time.sleep(2)  # Wait 2 seconds before retry
+    except Exception as e:
+        print(f"Error in download_youtube_audio: {str(e)}")
+        return None, None
 
 
 def main_process(audio_path, instructions=None):
