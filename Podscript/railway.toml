@@ -1,2 +1,3 @@
 [build]
-apt_packages = ["ffmpeg", "ffprobe"]
+builder = "RAILWAY"
+aptPackages = ["ffmpeg", "ffprobe"]
