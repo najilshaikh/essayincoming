@@ -1,2 +1,2 @@
 [build]
-apt_packages = ["ffmpeg"]
+apt_packages = ["ffmpeg", "ffprobe"]
