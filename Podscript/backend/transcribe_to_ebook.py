@@ -236,27 +236,9 @@ def save_as_EPUB(transcript_text, filename="Podscribe/backend/output/ebook.epub"
 
 def download_youtube_audio(youtube_url, output_folder="downloads"):
     """Downloads audio from a YouTube URL and returns (filepath, video_title)."""
-    import base64
     try:
         os.makedirs(output_folder, exist_ok=True)
-
-        # Check for base64-encoded cookies in environment variable (for Railway)
-        cookies_b64 = os.getenv('YOUTUBE_COOKIES_B64')
-        temp_cookies_path = None
-
-        if cookies_b64:
-            try:
-                decoded = base64.b64decode(cookies_b64)
-                # Write to a temporary file
-                temp_file = tempfile.NamedTemporaryFile(delete=False, suffix='.txt')
-                temp_file.write(decoded)
-                temp_file.close()
-                temp_cookies_path = temp_file.name
-                print(f"🍪 Using cookies from base64 env var, temp file: {temp_cookies_path}")
-            except Exception as e:
-                print(f"Failed to decode base64 cookies: {e}")
-
-        # Fallback: Find cookies.txt in the project root (vscode/)
+        # Use cookies.txt in the project root (vscode/)
         project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         cookies_path = os.path.join(project_root, 'cookies.txt')
 
@@ -270,14 +252,12 @@ def download_youtube_audio(youtube_url, output_folder="downloads"):
             }],
         }
 
-        # Use temp cookies file if available, else cookies.txt if it exists
-        if temp_cookies_path:
-            ydl_opts['cookiefile'] = temp_cookies_path
-        elif os.path.exists(cookies_path):
+        # Use cookies.txt if it exists
+        if os.path.exists(cookies_path):
             ydl_opts['cookiefile'] = cookies_path
             print(f"🍪 Using cookies from: {cookies_path}")
         else:
-            print(f"⚠️ Warning: No cookies found (neither base64 env nor cookies.txt at {cookies_path})")
+            print(f"⚠️ Warning: No cookies found (cookies.txt at {cookies_path})")
 
         max_retries = 3
         for attempt in range(max_retries):
@@ -289,22 +269,17 @@ def download_youtube_audio(youtube_url, output_folder="downloads"):
                     video_title = info.get('title', 'Unknown Video')
                     audio_file = os.path.splitext(filename)[0] + ".mp3"
                     print(f"Successfully downloaded: {video_title}")
-                    # Clean up temp cookies file if used
-                    if temp_cookies_path and os.path.exists(temp_cookies_path):
-                        os.remove(temp_cookies_path)
+                    # No temp cookies file to clean up
                     return audio_file, video_title
             except Exception as e:
                 print(f"Attempt {attempt + 1} failed: {str(e)}")
                 if attempt == max_retries - 1:  # Last attempt
-                    # Clean up temp cookies file if used
-                    if temp_cookies_path and os.path.exists(temp_cookies_path):
-                        os.remove(temp_cookies_path)
+                    # No temp cookies file to clean up
                     raise Exception(f"Failed to download after {max_retries} attempts. Last error: {str(e)}")
                 import time
                 time.sleep(2)  # Wait 2 seconds before retry
         # Clean up temp cookies file if used
-        if temp_cookies_path and os.path.exists(temp_cookies_path):
-            os.remove(temp_cookies_path)
+        # No temp cookies file to clean up
     except Exception as e:
         print(f"Error in download_youtube_audio: {str(e)}")
         return None, None
