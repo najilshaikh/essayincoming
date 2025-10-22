@@ -5,12 +5,12 @@ import os
 
 cookie_env_var = "COOKIE_ENV"
 cookies = os.getenv(cookie_env_var)
-podscript_root = Path(__file__).parent.parent  # This points to Podscript root
+vscode_root = Path(__file__).parent.parent.parent  # This points to the vscode workspace root
 
 if cookies:
-    with open(podscript_root / "cookies.txt", "w", encoding="utf-8") as f:
+    with open(vscode_root / "cookies.txt", "w", encoding="utf-8") as f:
         f.write(cookies)
-    print(f"cookies.txt created from environment variable at {podscript_root / 'cookies.txt' }.")
+    print(f"cookies.txt created from environment variable at {vscode_root / 'cookies.txt' }.")
 else:
     print(f"Environment variable '{cookie_env_var}' not found or empty.")
 
