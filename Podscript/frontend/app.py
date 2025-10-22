@@ -2,14 +2,15 @@ from dotenv import load_dotenv
 from pathlib import Path
 import os
 
+
 cookie_env_var = "COOKIE_ENV"
 cookies = os.getenv(cookie_env_var)
-current_dir = Path(__file__).parent  # This points to the folder containing app.py
+podscript_root = Path(__file__).parent.parent  # This points to Podscript root
 
 if cookies:
-    with open(current_dir / "cookies.txt", "w", encoding="utf-8") as f:
+    with open(podscript_root / "cookies.txt", "w", encoding="utf-8") as f:
         f.write(cookies)
-    print(f"cookies.txt created from environment variable at {current_dir / 'cookies.txt' }.")
+    print(f"cookies.txt created from environment variable at {podscript_root / 'cookies.txt' }.")
 else:
     print(f"Environment variable '{cookie_env_var}' not found or empty.")
 
