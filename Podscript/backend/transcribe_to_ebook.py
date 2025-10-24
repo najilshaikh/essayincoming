@@ -238,8 +238,9 @@ def download_youtube_audio(youtube_url, output_folder="downloads"):
     """Downloads audio from a YouTube URL and returns (filepath, video_title)."""
     try:
         os.makedirs(output_folder, exist_ok=True)
-        # Always use cookies.txt in the workspace root (vscode folder)
-        cookies_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'cookies.txt')
+        # Use cookies.txt in the project root (vscode/)
+        project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        cookies_path = os.path.join(project_root, 'cookies.txt')
 
         ydl_opts = {
             'format': 'bestaudio/best',
@@ -268,13 +269,17 @@ def download_youtube_audio(youtube_url, output_folder="downloads"):
                     video_title = info.get('title', 'Unknown Video')
                     audio_file = os.path.splitext(filename)[0] + ".mp3"
                     print(f"Successfully downloaded: {video_title}")
+                    # No temp cookies file to clean up
                     return audio_file, video_title
             except Exception as e:
                 print(f"Attempt {attempt + 1} failed: {str(e)}")
                 if attempt == max_retries - 1:  # Last attempt
+                    # No temp cookies file to clean up
                     raise Exception(f"Failed to download after {max_retries} attempts. Last error: {str(e)}")
                 import time
                 time.sleep(2)  # Wait 2 seconds before retry
+        # Clean up temp cookies file if used
+        # No temp cookies file to clean up
     except Exception as e:
         print(f"Error in download_youtube_audio: {str(e)}")
         return None, None
