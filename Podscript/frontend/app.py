@@ -5,7 +5,8 @@ import os
 
 cookie_env_var = "COOKIE_ENV"
 cookies = os.getenv(cookie_env_var)
-vscode_root = Path(__file__).parent.parent.parent  # This points to the vscode workspace root
+vscode_root = Path(__file__).parent.parent  # This points to the vscode workspace root
+print("vscode_root is ", vscode_root)
 
 if cookies:
     with open(vscode_root / "cookies.txt", "w", encoding="utf-8") as f:

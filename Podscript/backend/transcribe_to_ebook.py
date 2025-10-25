@@ -240,7 +240,9 @@ def download_youtube_audio(youtube_url, output_folder="downloads"):
         os.makedirs(output_folder, exist_ok=True)
         # Use cookies.txt in the project root (vscode/)
         project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        print("project_root is ", project_root)
         cookies_path = os.path.join(project_root, 'cookies.txt')
+        print("cookies_path is ", cookies_path)
 
         ydl_opts = {
             'format': 'bestaudio/best',
