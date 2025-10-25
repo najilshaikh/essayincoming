@@ -35,19 +35,24 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from flask import Flask, render_template, request, Response, jsonify
 import markdown
 import json
-import uuid
-import threading
-import time
-from backend.transcribe_to_ebook import (
-    generate_ebook_content,
-    transcribe_audio,
-    download_youtube_audio  # make sure this exists in transcribe_to_ebook.py
-)
+import os
+import base64
+from pathlib import Path
 
-import backend.transcribe_to_ebook as t
-print("Loaded from:", t.__file__)
-
-app = Flask(__name__)
+# ...existing code...
+cookies_env = os.environ.get("COOKIE_ENV")
+if cookies_env:
+    try:
+        decoded_cookies = base64.b64decode(cookies_env).decode("utf-8")
+        vscode_root = str(Path(__file__).parent.parent.parent)
+        cookies_path = os.path.join(vscode_root, "cookies.txt")
+        with open(cookies_path, "w", encoding="utf-8") as f:
+            f.write(decoded_cookies)
+        print(f"cookies.txt created from base64 environment variable at {cookies_path}.")
+    except Exception as e:
+        print(f"Error decoding COOKIE_ENV: {e}")
+else:
+    print("No COOKIE_ENV found, cookies.txt not created.")
 
 # Progress tracking
 progress_data = {}
