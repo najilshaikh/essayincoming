@@ -3,17 +3,27 @@ from pathlib import Path
 import os
 
 
+
+import base64
 cookie_env_var = "COOKIE_ENV"
-cookies = os.getenv(cookie_env_var)
 vscode_root = Path(__file__).parent.parent  # This points to the vscode workspace root
+cookies_path = vscode_root / "cookies.txt"
 print("vscode_root is ", vscode_root)
 
-if cookies:
-    with open(vscode_root / "cookies.txt", "w", encoding="utf-8") as f:
-        f.write(cookies)
-    print(f"cookies.txt created from environment variable at {vscode_root / 'cookies.txt' }.")
+if cookies_path.exists():
+    print(f"cookies.txt found at {cookies_path}, using local file.")
 else:
-    print(f"Environment variable '{cookie_env_var}' not found or empty.")
+    cookies_b64 = os.getenv(cookie_env_var)
+    if cookies_b64:
+        try:
+            decoded_cookies = base64.b64decode(cookies_b64).decode("utf-8")
+            with open(cookies_path, "w", encoding="utf-8") as f:
+                f.write(decoded_cookies)
+            print(f"cookies.txt created from base64 environment variable at {cookies_path}.")
+        except Exception as e:
+            print(f"Error decoding COOKIE_ENV: {e}")
+    else:
+        print(f"No cookies.txt found and COOKIE_ENV not set. YouTube downloads will fail.")
 
 # Load .env FIRST before anything else
 env_path = Path(__file__).parent.parent.parent / '.env'
