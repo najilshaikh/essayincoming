@@ -59,9 +59,9 @@ import backend.transcribe_to_ebook as t
 print("Loaded from:", t.__file__)
 
 # Redis setup (global)
-redis_host = os.getenv("redishost")
-redis_port = int(os.getenv("redisport", 6379))
-redis_password = os.getenv("redispassword")
+redis_host = os.getenv("REDISHOST")
+redis_port = int(os.getenv("REDISPORT", 6379))
+redis_password = os.getenv("REDISPASSWORD")
 r = redis.Redis(host=redis_host, port=redis_port, password=redis_password, decode_responses=True)
 
 app = Flask(__name__)
