@@ -46,6 +46,9 @@ from flask import Flask, render_template, request, Response, jsonify
 import markdown
 import json
 import redis
+import logging
+# Set up logging
+logging.basicConfig(level=logging.DEBUG)
 import uuid
 import threading
 import time
@@ -118,6 +121,7 @@ def index():
 
         # Initialize progress tracking in Redis
         r.set(task_id, json.dumps({'progress': 0, 'status': 'Starting...', 'complete': False}))
+        logging.debug(f"Set task {task_id} in Redis (initial status)")
 
         # Start background processing
         thread = threading.Thread(target=process_audio_background, 
@@ -133,6 +137,7 @@ def process_audio_background(task_id, youtube_url, uploaded_filepath, instructio
         # Update progress callback
         def update_progress(progress, status):
             r.set(task_id, json.dumps({'progress': progress, 'status': status, 'complete': False}))
+            logging.debug(f"Updated task {task_id} in Redis: progress={progress}, status={status}")
 
         update_progress(5, "Processing request...")
 
@@ -202,6 +207,7 @@ def process_audio_background(task_id, youtube_url, uploaded_filepath, instructio
 def get_result(task_id):
     print(f"Debug - Result route called for task_id: {task_id}")
     data_json = r.get(task_id)
+    logging.debug(f"Fetched task {task_id} from Redis in get_result: {data_json}")
     if data_json:
         data = json.loads(data_json)
         print(f"Debug - Task data: {data}")
