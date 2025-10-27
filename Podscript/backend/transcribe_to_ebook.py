@@ -234,11 +234,10 @@ def save_as_EPUB(transcript_text, filename="Podscribe/backend/output/ebook.epub"
     except Exception as e:
         print("Failed to save as EPUB")
 
-def download_youtube_audio(youtube_url, output_folder="downloads"):
+def download_youtube_audio(youtube_url, output_folder="downloads", progress_callback=None):
     """Downloads audio from a YouTube URL and returns (filepath, video_title)."""
     try:
         os.makedirs(output_folder, exist_ok=True)
-        # Use cookies.txt in the project root (vscode/)
         project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         print("project_root is ", project_root)
         cookies_path = os.path.join(project_root, 'cookies.txt')
@@ -254,7 +253,6 @@ def download_youtube_audio(youtube_url, output_folder="downloads"):
             }],
         }
 
-        # Use cookies.txt if it exists
         if os.path.exists(cookies_path):
             ydl_opts['cookiefile'] = cookies_path
             print(f"🍪 Using cookies from: {cookies_path}")
@@ -263,6 +261,9 @@ def download_youtube_audio(youtube_url, output_folder="downloads"):
 
         max_retries = 3
         for attempt in range(max_retries):
+            if progress_callback:
+                # Progress: 10 + attempt*2 (e.g. 10, 12, 14)
+                progress_callback(10 + attempt * 2, f"Attempt {attempt + 1} to download from YouTube...")
             try:
                 print(f"Attempt {attempt + 1} to download: {youtube_url}")
                 with yt_dlp.YoutubeDL(ydl_opts) as ydl:
@@ -271,19 +272,21 @@ def download_youtube_audio(youtube_url, output_folder="downloads"):
                     video_title = info.get('title', 'Unknown Video')
                     audio_file = os.path.splitext(filename)[0] + ".mp3"
                     print(f"Successfully downloaded: {video_title}")
-                    # No temp cookies file to clean up
+                    if progress_callback:
+                        progress_callback(15, f"Download complete: {video_title}")
                     return audio_file, video_title
             except Exception as e:
                 print(f"Attempt {attempt + 1} failed: {str(e)}")
-                if attempt == max_retries - 1:  # Last attempt
-                    # No temp cookies file to clean up
+                if progress_callback:
+                    progress_callback(10 + attempt * 2 + 1, f"Download attempt {attempt + 1} failed. Retrying...")
+                if attempt == max_retries - 1:
                     raise Exception(f"Failed to download after {max_retries} attempts. Last error: {str(e)}")
                 import time
-                time.sleep(2)  # Wait 2 seconds before retry
-        # Clean up temp cookies file if used
-        # No temp cookies file to clean up
+                time.sleep(2)
     except Exception as e:
         print(f"Error in download_youtube_audio: {str(e)}")
+        if progress_callback:
+            progress_callback(10, f"Download failed: {str(e)}")
         return None, None
 
 

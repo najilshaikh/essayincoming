@@ -49,6 +49,29 @@
 document.addEventListener("DOMContentLoaded", () => {
     const audioInput = document.getElementById("audio_file");
     const urlInput = document.getElementById("youtube_url");
+    let wakeLock = null;
+
+    async function requestWakeLock() {
+        try {
+            if ('wakeLock' in navigator) {
+                wakeLock = await navigator.wakeLock.request('screen');
+                wakeLock.addEventListener('release', () => {
+                    console.log('Screen Wake Lock released');
+                });
+                console.log('Screen Wake Lock acquired');
+            }
+        } catch (err) {
+            console.error('Wake Lock error:', err);
+        }
+    }
+
+    function releaseWakeLock() {
+        if (wakeLock) {
+            wakeLock.release();
+            wakeLock = null;
+        }
+    }
+
     const clearAudioBtn = document.getElementById("clear-audio");
     const form = document.getElementById("upload-form");
     const submitBtn = document.getElementById("submit-btn");

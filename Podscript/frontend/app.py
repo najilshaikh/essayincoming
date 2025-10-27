@@ -148,7 +148,7 @@ def process_audio_background(task_id, youtube_url, uploaded_filepath, instructio
         if youtube_url:
             update_progress(10, "Downloading from YouTube...")
             try:
-                filepath, video_title = download_youtube_audio(youtube_url)
+                filepath, video_title = t.download_youtube_audio(youtube_url, progress_callback=update_progress)
                 if filepath is None:
                     r.set(task_id, json.dumps({'error': "Download failed. Please check the YouTube URL or try again later.", 'complete': True}))
                     return
