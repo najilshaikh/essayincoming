@@ -76,8 +76,9 @@ progress_data = {}
 def progress_stream(task_id):
     def generate():
         while True:
-            if task_id in progress_data:
-                data = progress_data[task_id]
+            data_json = r.get(task_id)
+            if data_json:
+                data = json.loads(data_json)
                 yield f"data: {json.dumps(data)}\n\n"
                 if data.get('complete'):
                     # Don't delete immediately - let the client redirect first
@@ -87,7 +88,6 @@ def progress_stream(task_id):
                 yield f"data: {json.dumps({'error': 'Task not found', 'complete': True})}\n\n"
                 break
             time.sleep(0.5)
-    
     return Response(generate(), mimetype='text/event-stream')
 
 @app.route("/", methods=["GET", "POST"])
