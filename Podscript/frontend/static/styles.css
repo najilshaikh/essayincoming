@@ -131,7 +131,7 @@ button[type="submit"]:hover {
 .ebook-container strong,
 .ebook-container b {
     font-weight: bold;
-    color: #333;
+    color: #000000;
 }
 
 .ebook-container em,
