@@ -10,8 +10,10 @@
 </head>
 <body>
   <!--<h1>Podscript</h1>-->
-  {{ content|safe }}
+  <div class="ebook-container">
+    {{ content|safe }}
+  </div>
   <br>
-  <a href="/">Back</a>
+  <button class="back-btn" onclick="window.location.href='/'">Back</button>
 </body>
 </html>
