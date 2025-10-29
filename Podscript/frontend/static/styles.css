@@ -75,16 +75,16 @@ button[type="submit"]:hover {
 
 /* Ebook viewer container (viewer.html only) */
 .ebook-container {
-    text-align: left;
-    max-width: 95vw;      /* More width on mobile */
-    width: 100%;
-    margin: auto;
-    background: black;
-    color: white;
-    padding: 32px 16px;   /* More padding for zoomed-in look */
-    border-radius: 8px;
-    font-size: 1.2em;     /* Larger font for readability */
-    box-shadow: 0 2px 16px rgba(0,0,0,0.2);
+  text-align: left;
+  max-width: 950px;
+  width: 100%;
+  margin: 40px auto;
+  background: black;
+  color: white;
+  padding: 32px 16px;
+  border-radius: 8px;
+  font-size: 1.2em;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.2);
 }
 
 .ebook-container h1,
