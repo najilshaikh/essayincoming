@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Your Ebook</title>
+  <title>Podscript</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10,9 +10,7 @@
 </head>
 <body>
   <!--<h1>Podscript</h1>-->
-  <div class="ebook-container">
-    {{ content|safe }}
-  </div>
+  {{ content|safe }}
   <br>
   <a href="/">Back</a>
 </body>
