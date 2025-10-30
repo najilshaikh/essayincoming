@@ -7,6 +7,11 @@ body {
 /* h1 color is now controlled by theme classes */
 
 /* Form elements */
+
+input[for="audio_file"]{
+    color: black;
+}
+
 label {
     color: whitesmoke;
     display: block;
@@ -35,7 +40,7 @@ input[type="file"]{
     border-radius: 4px;
     border: 1px solid #666;
     margin-bottom: 15px;
-    color: #ffffff;
+    color: #000000;
     font-family: "Inter", Helvetica, sans-serif;
 }
 
@@ -198,7 +203,7 @@ body.light-mode pre, body.light-mode code {
 .clear-file {
     background: none;
     border: none;
-    color: whitesmoke;
+    color: rgb(0, 0, 0);
     font-size: 18px;
     margin-left: 5px;
     cursor: pointer;
