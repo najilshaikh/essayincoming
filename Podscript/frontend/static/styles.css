@@ -97,21 +97,15 @@ button[type="submit"]:hover {
     font-size: 1.2em;
     /* box-shadow: 0 2px 16px rgba(0,0,0,0.2); */
 }
-.ebook-container.dark-mode {
-    background: #222 !important;
-    color: #eee !important;
+body.dark-mode, .ebook-container.dark-mode, .ebook-container.dark-mode * {
+    background: #000 !important;
+    color: #fff !important;
+    border-color: #222 !important;
 }
-.ebook-container.light-mode {
-    background: #f9f9f9 !important;
-    color: #222 !important;
-}
-.ebook-container.dark-mode pre, .ebook-container.dark-mode code {
-    background: #222;
-    color: #eee;
-}
-.ebook-container.light-mode pre, .ebook-container.light-mode code {
-    background: #f4f4f4;
-    color: #222;
+body.light-mode, .ebook-container.light-mode, .ebook-container.light-mode * {
+    background: #fff !important;
+    color: #000 !important;
+    border-color: #ccc !important;
 }
 
 .ebook-container h1,

@@ -46,3 +46,6 @@ desktop.ini
 .pytest_cache/
 .coverage
 htmlcov/
+
+# misc
+Podscript/frontend/templates/temp.html
