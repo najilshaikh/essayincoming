@@ -1,15 +1,18 @@
-/* General page styling */
+body.dark-mode {
+    background: #000000 !important;
+    color: #eee !important;
+}
+body.light-mode {
+    background: #fff !important;
+    color: #222 !important;
+}
 body {
     font-family: "Inter", Helvetica, sans-serif;
-    background-color: black;
     text-align: center;
     padding: 20px;
-    color: black; /* default text color */
 }
 
-h1 {
-    color: whitesmoke; /* main page title */
-}
+/* h1 color is now controlled by theme classes */
 
 /* Form elements */
 label {
@@ -74,17 +77,26 @@ button[type="submit"]:hover {
 }
 
 /* Ebook viewer container (viewer.html only) */
+
 .ebook-container {
-  text-align: left;
-  max-width: 950px;
-  width: 100%;
-  margin: 40px auto;
-  background: black;
-  color: white;
-  padding: 32px 16px;
-  border-radius: 8px;
-  font-size: 1.2em;
-  box-shadow: 0 2px 16px rgba(0,0,0,0.2);
+    text-align: left;
+    max-width: 950px;
+    width: 100%;
+    margin: 40px auto;
+    background: transparent;
+    /* color is now controlled by theme classes */
+    padding: 32px 16px;
+    border-radius: 8px;
+    font-size: 1.2em;
+    /* box-shadow: 0 2px 16px rgba(0,0,0,0.2); */
+}
+.ebook-container.dark-mode {
+    background: #222 !important;
+    color: #eee !important;
+}
+.ebook-container.light-mode {
+    background: #f9f9f9 !important;
+    color: #222 !important;
 }
 
 .ebook-container h1,
@@ -93,7 +105,7 @@ button[type="submit"]:hover {
 .ebook-container h4,
 .ebook-container h5,
 .ebook-container h6 {
-    color: rgb(255, 255, 255);       /* readable against white background */
+    /* color is now controlled by theme classes */
     margin-top: 1em;
     margin-bottom: 0.5em;
 }
@@ -132,7 +144,15 @@ button[type="submit"]:hover {
 .ebook-container strong,
 .ebook-container b {
     font-weight: bold;
-    color: #ffffff;
+    /* color is now controlled by theme classes */
+}
+body.dark-mode pre, body.dark-mode code {
+    background: #222;
+    color: #eee;
+}
+body.light-mode pre, body.light-mode code {
+    background: #f4f4f4;
+    color: #222;
 }
 
 .ebook-container em,
