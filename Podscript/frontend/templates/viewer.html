@@ -4,6 +4,13 @@
   <meta charset="UTF-8">
   <title>Podscript</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <style>
+    button, .back-btn, #toggle-theme-btn {
+      font-size: 1.2em;
+      padding: 8px 16px;
+      border-radius: 8px;
+    }
+  </style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
@@ -11,7 +18,7 @@
 <body>
   <!--<h1>Podscript</h1>-->
   <div style="display: flex; align-items: flex-start;">
-    <div id="sidebar" style="display: flex; flex-direction: column; align-items: flex-start; margin-right: 16px;">
+    <div id="sidebar" style="display: flex; flex-direction: column; align-items: flex-start; margin-right: 16px; right: 32px;">
       <button id="toggle-theme-btn" style="margin-bottom: 16px;">🌗</button>
     </div>
     <div class="ebook-container" style="flex: 1;">
