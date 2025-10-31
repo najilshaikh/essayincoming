@@ -49,28 +49,35 @@
 document.addEventListener("DOMContentLoaded", () => {
     const audioInput = document.getElementById("audio_file");
     const urlInput = document.getElementById("youtube_url");
-    let wakeLock = null;
+    let wakeLock;
+    let fallbackVideo;
 
-    async function requestWakeLock() {
-        try {
-            if ('wakeLock' in navigator) {
-                wakeLock = await navigator.wakeLock.request('screen');
-                wakeLock.addEventListener('release', () => {
-                    console.log('Screen Wake Lock released');
-                });
-                console.log('Screen Wake Lock acquired');
+        async function keepScreenAwake() {
+            try {
+                if ('wakeLock' in navigator) {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                    wakeLock.addEventListener('release', () => console.log('Wake lock released'));
+                    console.log('Wake lock active');
+                } else {
+                    useFallbackVideo();
+                }
+            } catch {
+                useFallbackVideo();
             }
-        } catch (err) {
-            console.error('Wake Lock error:', err);
         }
-    }
 
-    function releaseWakeLock() {
-        if (wakeLock) {
-            wakeLock.release();
-            wakeLock = null;
+        function useFallbackVideo() {
+            if (!fallbackVideo) {
+                fallbackVideo = document.createElement('video');
+                fallbackVideo.src = 'data:video/mp4;base64,AAAA'; // 1-second silent clip
+                fallbackVideo.muted = true;
+                fallbackVideo.loop = true;
+                fallbackVideo.playsInline = true;
+                fallbackVideo.style.display = 'none';
+                document.body.appendChild(fallbackVideo);
+            }
+            fallbackVideo.play().catch(()=>{});
         }
-    }
 
     const clearAudioBtn = document.getElementById("clear-audio");
     const form = document.getElementById("upload-form");
