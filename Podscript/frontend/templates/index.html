@@ -33,6 +33,7 @@
 
         <button type="submit" id="submit-btn">Generate</button>
     </form>
+    <br>
     <!-- Hidden by default, shown when processing starts -->
     <div id="progress-container" style="display: none;">
         <div class="progress-bar-wrapper">
@@ -135,45 +136,52 @@ document.addEventListener("DOMContentLoaded", () => {
         
         try {
             const response = await fetch("/", {
-                method: "POST",
-                body: formData
-            });
-            
-            const data = await response.json();
-            
-            if (data.error) {
-                throw new Error(data.error);
-            }
-            
-            // Start listening for progress updates
-            const taskId = data.task_id;
-            const eventSource = new EventSource(`/progress/${taskId}`);
-            
-            eventSource.onmessage = (event) => {
-                const progressData = JSON.parse(event.data);
-                console.log("Progress update:", progressData);
-                
-                if (progressData.error) {
-                    console.log("Error received:", progressData.error);
-                    eventSource.close();
-                    showError(progressData.error);
-                } else if (progressData.complete) {
-                    console.log("Processing complete, redirecting to result...");
-                    eventSource.close();
-                    updateProgress(100, "Complete! Redirecting...");
-                    // Redirect to results
-                    setTimeout(() => {
-                        console.log("Redirecting to:", `/result/${taskId}`);
-                        window.location.href = `/result/${taskId}`;
-                    }, 1000);
-                } else {
-                    updateProgress(progressData.progress, progressData.status);
+                try {
+                    const response = await fetch("/", {
+                        method: "POST",
+                        body: formData
+                    });
+                    const data = await response.json();
+                    if (data.error) {
+                        throw new Error(data.error);
+                    }
+                    // Start listening for progress updates
+                    const taskId = data.task_id;
+                    const eventSource = new EventSource(`/progress/${taskId}`);
+                    eventSource.onmessage = (event) => {
+                        const progressData = JSON.parse(event.data);
+                        console.log("Progress update:", progressData);
+                        if (progressData.error) {
+                            console.log("Error received:", progressData.error);
+                            eventSource.close();
+                            showError(progressData.error);
+                        } else if (progressData.complete) {
+                            eventSource.close();
+                            updateProgress(100, "Complete!");
+                            // Show generated text and download button
+                            if (progressData.generated_text) {
+                                document.getElementById("generated-text").textContent = progressData.generated_text;
+                                document.getElementById("download-pdf").style.display = "inline-block";
+                            }
+                        } else {
+                            updateProgress(progressData.progress, progressData.status);
+                        }
+                    };
+                    eventSource.onerror = () => {
+                        eventSource.close();
+                        showError("Connection lost. Please try again.");
+                    };
+                } catch (error) {
+                    showError(error.message);
                 }
-            };
-            
-            eventSource.onerror = () => {
-                eventSource.close();
-                showError("Connection lost. Please try again.");
+    // Download PDF button logic
+    document.getElementById("download-pdf").addEventListener("click", () => {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        const text = document.getElementById("generated-text").textContent;
+        doc.text(text, 10, 10);
+        doc.save("transcript.pdf");
+    });
             };
             
         } catch (error) {
