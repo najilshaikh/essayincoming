@@ -1,6 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <style>
+    .icon-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0 4px;
+      display: flex;
+      align-items: center;
+      height: 1.2em;
+    }
+    .icon-btn svg {
+      width: 1em;
+      height: 1em;
+      vertical-align: middle;
+      stroke: #222;
+      transition: stroke 0.2s;
+    }
+    body.dark-mode .icon-btn svg {
+      stroke: #fff;
+    }
+    body.light-mode .icon-btn svg {
+      stroke: #222;
+    }
+  </style>
   <meta charset="UTF-8">
   <title>Podscript</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
@@ -16,22 +40,22 @@
   <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
 </head>
 <body>
-  <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px; justify-content: flex-start;">
+  <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px; justify-content: flex-start;">
     <!-- Back Icon -->
-    <button title="Back" onclick="window.location.href='/'" style="background: none; border: none; cursor: pointer; padding: 0 8px;">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="24" height="24">
+    <button title="Back" onclick="window.location.href='/'" class="icon-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5">
         <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
       </svg>
     </button>
     <!-- PDF Download Icon -->
-    <button title="Download as PDF" id="download-pdf" style="background: none; border: none; cursor: pointer; padding: 0 8px;">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="24" height="24">
+    <button title="Download as PDF" id="download-pdf" class="icon-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5v-13m0 13l-4.5-4.5m4.5 4.5l4.5-4.5M19.5 21h-15" />
       </svg>
     </button>
     <!-- Dark Mode Icon -->
-    <button title="Toggle Dark Mode" id="toggle-theme-btn" style="background: none; border: none; cursor: pointer; padding: 0 8px;">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="24" height="24">
+    <button title="Toggle Dark Mode" id="toggle-theme-btn" class="icon-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5">
         <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0 1 12 21.75c-5.385 0-9.75-4.365-9.75-9.75 0-4.136 2.664-7.64 6.375-9.093a.75.75 0 0 1 .976.937 7.501 7.501 0 0 0 9.455 9.455.75.75 0 0 1 .937.976z" />
       </svg>
     </button>
