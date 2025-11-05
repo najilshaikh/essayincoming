@@ -88,20 +88,26 @@
     });
     // Default to dark mode
     document.body.classList.add('dark-mode');
-    // PDF Download logic
+    // PDF Download logic (preserve formatting)
     document.getElementById('download-pdf').addEventListener('click', function() {
       const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
-      // Get the passage content as plain text
-      const passage = document.getElementById('passage-content').innerText;
-      // Try to get the video name from a heading or fallback
+      const doc = new jsPDF('p', 'pt', 'a4');
       let videoName = 'passage';
       const h1 = document.querySelector('#passage-content h1');
       if (h1 && h1.textContent.trim()) {
         videoName = h1.textContent.trim().replace(/[^a-zA-Z0-9-_ ]/g, '').replace(/\s+/g, '_');
       }
-      doc.text(passage, 10, 10);
-      doc.save(videoName + '.pdf');
+      const passageElem = document.getElementById('passage-content');
+      doc.html(passageElem, {
+        callback: function (doc) {
+          doc.save(videoName + '.pdf');
+        },
+        margin: [20, 20, 20, 20],
+        autoPaging: 'text',
+        x: 0,
+        y: 0,
+        width: 555 // fit to A4 width (595pt - 2*20pt margin)
+      });
     });
   </script>
 </body>
