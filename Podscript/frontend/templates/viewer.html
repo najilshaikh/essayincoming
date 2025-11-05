@@ -37,9 +37,6 @@
     </button>
   </div>
   <div style="display: flex; align-items: flex-start;">
-    <div id="sidebar" style="display: flex; flex-direction: column; align-items: flex-start; margin-right: 16px; right: 32px;">
-      <button id="toggle-theme-btn" style="margin-bottom: 16px;">🌗</button>
-    </div>
     <div class="ebook-container" style="flex: 1;" id="passage-content">
       {{ content|safe }}
       <div id="svg-container" style="margin-top: 32px;">
@@ -50,7 +47,6 @@
     </div>
   </div>
   <br>
-  <button class="back-btn" onclick="window.location.href='/'" style="position: absolute; top: 24px; right: 32px; z-index: 100;">Back</button>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script>
     const btn = document.getElementById('toggle-theme-btn');
@@ -66,8 +62,14 @@
       const doc = new jsPDF();
       // Get the passage content as plain text
       const passage = document.getElementById('passage-content').innerText;
+      // Try to get the video name from a heading or fallback
+      let videoName = 'passage';
+      const h1 = document.querySelector('#passage-content h1');
+      if (h1 && h1.textContent.trim()) {
+        videoName = h1.textContent.trim().replace(/[^a-zA-Z0-9-_ ]/g, '').replace(/\s+/g, '_');
+      }
       doc.text(passage, 10, 10);
-      doc.save('passage.pdf');
+      doc.save(videoName + '.pdf');
     });
   </script>
 </body>
