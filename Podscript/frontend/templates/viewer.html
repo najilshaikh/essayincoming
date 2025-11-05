@@ -54,13 +54,12 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script>
     const btn = document.getElementById('toggle-theme-btn');
-    const container = document.querySelector('.ebook-container');
     btn.addEventListener('click', function() {
-      container.classList.toggle('light-mode');
-      container.classList.toggle('dark-mode');
+      document.body.classList.toggle('light-mode');
+      document.body.classList.toggle('dark-mode');
     });
     // Default to dark mode
-    container.classList.add('dark-mode');
+    document.body.classList.add('dark-mode');
     // PDF Download logic
     document.getElementById('download-pdf').addEventListener('click', function() {
       const { jsPDF } = window.jspdf;
