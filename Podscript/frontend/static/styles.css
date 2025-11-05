@@ -215,10 +215,20 @@ body.light-mode pre, body.light-mode code {
 /* ...existing code... */
 
 @media (max-width: 600px) {
-  body {
-    padding: 8px;
-    font-size: 15px;
-  }
+    .icon-btn {
+        height: 2.6em;
+        min-width: 2.6em;
+        padding: 0 10px;
+        border-radius: 12px;
+    }
+    .icon-btn svg {
+        width: 2em;
+        height: 2em;
+    }
+    body {
+        padding: 8px;
+        font-size: 19px;
+    }
   h1 {
     font-size: 1.5em;
   }
