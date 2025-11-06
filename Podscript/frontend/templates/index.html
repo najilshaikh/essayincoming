@@ -106,47 +106,47 @@
 <script>
 // Move script to end of body for reliability
 window.addEventListener("DOMContentLoaded", () => {
-    // Animate body in
-            setTimeout(() => document.body.classList.add('animated-in'), 30);
-            // Animate progress bar entrance when shown
-            const origDisplay = progressContainer.style.display;
-            const observer = new MutationObserver(() => {
-                if (progressContainer.style.display !== 'none' && !progressContainer.classList.contains('animated-in')) {
-                    setTimeout(() => progressContainer.classList.add('animated-in'), 40);
-                } else if (progressContainer.style.display === 'none') {
-                    progressContainer.classList.remove('animated-in');
-                }
-            });
-            observer.observe(progressContainer, { attributes: true, attributeFilter: ['style'] });
+    // Get all DOM elements first
+    const progressContainer = document.getElementById("progress-container");
     const audioInput = document.getElementById("audio_file");
     const urlInput = document.getElementById("youtube_url");
-    let wakeLock;
-    let fallbackVideo;
-
-        async function keepScreenAwake() {
-                    useFallbackVideo();
-        }
-
-        function useFallbackVideo() {
-            if (!fallbackVideo) {
-                fallbackVideo = document.createElement('video');
-                fallbackVideo.src = 'data:video/mp4;base64,AAAA'; // 1-second silent clip
-                fallbackVideo.muted = true;
-                fallbackVideo.loop = true;
-                fallbackVideo.playsInline = true;
-                fallbackVideo.style.display = 'none';
-                document.body.appendChild(fallbackVideo);
-            }
-            fallbackVideo.play().catch(()=>{});
-        }
-
     const clearAudioBtn = document.getElementById("clear-audio");
     const form = document.getElementById("upload-form");
     const submitBtn = document.getElementById("submit-btn");
-    const progressContainer = document.getElementById("progress-container");
     const progressFill = document.getElementById("progress-fill");
     const progressPercentage = document.getElementById("progress-percentage");
     const progressStatus = document.getElementById("progress-status");
+    let wakeLock;
+    let fallbackVideo;
+
+    // Animate body in
+    setTimeout(() => document.body.classList.add('animated-in'), 30);
+    // Animate progress bar entrance when shown
+    const origDisplay = progressContainer.style.display;
+    const observer = new MutationObserver(() => {
+        if (progressContainer.style.display !== 'none' && !progressContainer.classList.contains('animated-in')) {
+            setTimeout(() => progressContainer.classList.add('animated-in'), 40);
+        } else if (progressContainer.style.display === 'none') {
+            progressContainer.classList.remove('animated-in');
+        }
+    });
+    observer.observe(progressContainer, { attributes: true, attributeFilter: ['style'] });
+
+    async function keepScreenAwake() {
+        useFallbackVideo();
+    }
+    function useFallbackVideo() {
+        if (!fallbackVideo) {
+            fallbackVideo = document.createElement('video');
+            fallbackVideo.src = 'data:video/mp4;base64,AAAA'; // 1-second silent clip
+            fallbackVideo.muted = true;
+            fallbackVideo.loop = true;
+            fallbackVideo.playsInline = true;
+            fallbackVideo.style.display = 'none';
+            document.body.appendChild(fallbackVideo);
+        }
+        fallbackVideo.play().catch(()=>{});
+    }
 
     // Clear audio file functionality
     clearAudioBtn.addEventListener("click", () => {
@@ -232,13 +232,13 @@ window.addEventListener("DOMContentLoaded", () => {
             showError(error.message);
         }
     });
-    
+
     function updateProgress(percentage, status) {
         progressFill.style.width = percentage + "%";
         progressPercentage.textContent = Math.round(percentage) + "%";
         progressStatus.textContent = status;
     }
-    
+
     function showError(message) {
         // Re-enable form on error
         progressContainer.style.display = "none";
