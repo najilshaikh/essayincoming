@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+        <style>
+            #progress-container {
+                opacity: 0;
+                transform: translateY(30px);
+                transition: opacity 0.7s cubic-bezier(.4,0,.2,1), transform 0.7s cubic-bezier(.4,0,.2,1);
+            }
+            #progress-container.animated-in {
+                opacity: 1;
+                transform: none;
+            }
+        </style>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Podscript</title>
@@ -95,7 +106,17 @@
 <script>
 document.addEventListener("DOMContentLoaded", () => {
     // Animate body in
-    setTimeout(() => document.body.classList.add('animated-in'), 30);
+            setTimeout(() => document.body.classList.add('animated-in'), 30);
+            // Animate progress bar entrance when shown
+            const origDisplay = progressContainer.style.display;
+            const observer = new MutationObserver(() => {
+                if (progressContainer.style.display !== 'none' && !progressContainer.classList.contains('animated-in')) {
+                    setTimeout(() => progressContainer.classList.add('animated-in'), 40);
+                } else if (progressContainer.style.display === 'none') {
+                    progressContainer.classList.remove('animated-in');
+                }
+            });
+            observer.observe(progressContainer, { attributes: true, attributeFilter: ['style'] });
     const audioInput = document.getElementById("audio_file");
     const urlInput = document.getElementById("youtube_url");
     let wakeLock;
