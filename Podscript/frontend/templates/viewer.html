@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <style>
+      .icon-btn, .pdf-btn-wrapper, #toggle-theme-btn {
+        opacity: 0;
+        transform: translateY(24px);
+        transition: opacity 0.7s cubic-bezier(.4,0,.2,1), transform 0.7s cubic-bezier(.4,0,.2,1);
+      }
+      .icon-btn.animated-in, .pdf-btn-wrapper.animated-in, #toggle-theme-btn.animated-in {
+        opacity: 1;
+        transform: none;
+      }
+    </style>
   <style>
     .pdf-btn-wrapper {
       position: relative;
@@ -29,6 +40,18 @@
     @keyframes spin {
       0% { transform: rotate(0deg); }
       100% { transform: rotate(360deg); }
+    }
+    /* Smooth text reveal animation */
+    .ebook-container {
+      opacity: 0;
+      filter: blur(6px);
+      transform: translateY(40px);
+      transition: opacity 1.1s cubic-bezier(.4,0,.2,1), filter 1.1s cubic-bezier(.4,0,.2,1), transform 1.1s cubic-bezier(.4,0,.2,1);
+    }
+    .ebook-container.revealed {
+      opacity: 1;
+      filter: none;
+      transform: none;
     }
   </style>
   <style>
@@ -109,6 +132,18 @@
   </div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script>
+    // Animate ebook-container reveal
+    window.addEventListener('DOMContentLoaded', function() {
+      setTimeout(function() {
+        document.querySelector('.ebook-container').classList.add('revealed');
+        // Animate in all buttons
+        document.querySelectorAll('.icon-btn, .pdf-btn-wrapper, #toggle-theme-btn').forEach(function(btn, i) {
+          setTimeout(function() {
+            btn.classList.add('animated-in');
+          }, 120 + i * 60);
+        });
+      }, 80);
+    });
     // Copy passage logic
     document.getElementById('copy-btn').addEventListener('click', function() {
       const passage = document.getElementById('passage-content').innerText;
