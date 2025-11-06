@@ -72,7 +72,7 @@
 <body>
     <h1>Podscript</h1>
     <form id="upload-form" method="POST" enctype="multipart/form-data">
-        <label for="audio_file">Upload an audio file:</label>
+    <label for="audio_file">Upload an audio file:</label>
         <input type="file" id="audio_file" name="audio_file" accept="audio/*">
         <button type="button" class="clear-file" id="clear-audio" title="Clear selected file" style="display: none;">✕</button>
         <br><br>
@@ -84,6 +84,10 @@
             placeholder="Describe how you want the AI to transcribe your document"></textarea>
         <br><br>
         <button type="submit" id="submit-btn">Generate</button>
+    <!-- Fallback: prevent default submit if JS fails to attach in time -->
+    <script>
+      document.getElementById('upload-form').onsubmit = function(e) { return false; };
+    </script>
     </form>
     <br>
     <!-- Hidden by default, shown when processing starts -->
@@ -100,7 +104,8 @@
     </div>
     <div id="error-message" style="display:none;color:#c00;font-weight:bold;margin-top:20px;"></div>
 <script>
-document.addEventListener("DOMContentLoaded", () => {
+// Move script to end of body for reliability
+window.addEventListener("DOMContentLoaded", () => {
     // Animate body in
             setTimeout(() => document.body.classList.add('animated-in'), 30);
             // Animate progress bar entrance when shown
