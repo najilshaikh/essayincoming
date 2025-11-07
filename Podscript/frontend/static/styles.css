@@ -129,7 +129,7 @@ body.light-mode, .ebook-container.light-mode, .ebook-container.light-mode * {
 .ebook-container h1 {
     font-size: 1.8em;
     font-weight: bold;
-    margin-top: 1.5em;
+    margin-top: 0.5em;
     margin-bottom: 0.8em;
     text-transform: none;
 }
@@ -215,38 +215,40 @@ body.light-mode pre, body.light-mode code {
 /* ...existing code... */
 
 @media (max-width: 600px) {
-    .icon-btn {
-        height: 2.6em;
-        min-width: 2.6em;
-        padding: 0 10px;
-        border-radius: 12px;
+    .icon-btn, .pdf-btn-wrapper, #toggle-theme-btn {
+        height: 3.2em !important;
+        min-width: 3.2em !important;
+        padding: 0 16px !important;
+        border-radius: 16px !important;
+        font-size: 1.5em !important;
+        touch-action: manipulation;
     }
     .icon-btn svg {
-        width: 2em;
-        height: 2em;
+        width: 2.4em !important;
+        height: 2.4em !important;
     }
     body {
         padding: 8px;
         font-size: 19px;
     }
-  h1 {
-    font-size: 1.5em;
-  }
-  input[type="file"],
-  input[type="url"],
-  textarea {
-    width: 95%;
-    max-width: 98vw;
-    font-size: 1em;
-  }
-  .ebook-container {
-    padding: 10px 5px;
-    font-size: 15px;
-  }
-  button[type="submit"] {
-    width: 100%;
-    font-size: 1em;
-  }
+    h1 {
+        font-size: 1.5em;
+    }
+    input[type="file"],
+    input[type="url"],
+    textarea {
+        width: 95%;
+        max-width: 98vw;
+        font-size: 1em;
+    }
+    .ebook-container {
+        padding: 10px 5px;
+        font-size: 17px;
+    }
+    button[type="submit"] {
+        width: 100%;
+        font-size: 1em;
+    }
 }
 /* ...existing code... */
 
