@@ -241,9 +241,9 @@ body.light-mode pre, body.light-mode code {
         max-width: 98vw;
         font-size: 1em;
     }
-    .ebook-container {
+    body .ebook-container {
         padding: 10px 5px;
-        font-size: 17px;
+        font-size: 20px !important;
     }
     button[type="submit"] {
         width: 100%;
