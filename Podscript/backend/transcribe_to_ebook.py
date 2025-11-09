@@ -143,7 +143,7 @@ def transcribe_large_audio(audio_path, progress_callback=None):
                 os.remove(chunk_path)
     
     # Process chunks in parallel (max 3 concurrent to avoid API rate limits)
-    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=15) as executor:
         futures = [executor.submit(transcribe_chunk, chunk_info) for chunk_info in chunk_files]
         concurrent.futures.wait(futures)
     
@@ -166,10 +166,11 @@ def generate_ebook_content(transcript_text, user_instructions=None, video_title=
         "Use Markdown formatting with proper heading hierarchy: "
         "- Use # for the main title only "
         "- Use ## for major sections "
-        "- Use ### for subsections "
+        "- Use ### for subsections " \
+        "- If information can be organized as a table (e.g., comparisons, schedules, lists with multiple attributes), use Markdown table syntax with headers and clear columns."
         "- Use **bold** for emphasis within paragraphs "
-        "- Use bullet points (-) only for actual lists, not for every piece of information "
-        "- Write most content as regular paragraphs, not bullet points "
+        "- Use bullet points (-) only for actual lists and places where necessary things to remember, but not for every piece of information. "
+        "- Write most content as regular paragraphs, with as well bullet points as well if suitable. "
         "- If you can identify the actual title/topic from the content, use that as the main heading instead of generic titles."
     )
 
@@ -244,12 +245,12 @@ def download_youtube_audio(youtube_url, output_folder="downloads", progress_call
         print("cookies_path is ", cookies_path)
 
         ydl_opts = {
-            'format': 'bestaudio/best',
+            'format': 'bestaudio[abr<=64]/bestaudio/best',
             'outtmpl': os.path.join(output_folder, '%(title)s.%(ext)s'),
             'postprocessors': [{
                 'key': 'FFmpegExtractAudio',
                 'preferredcodec': 'mp3',
-                'preferredquality': '192',
+                'preferredquality': '64',
             }],
         }
 
