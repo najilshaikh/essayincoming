@@ -84,14 +84,21 @@
     <label for="audio_file">Upload an audio file:</label>
         <input type="file" id="audio_file" name="audio_file" accept="audio/*">
         <button type="button" class="clear-file" id="clear-audio" title="Clear selected file" style="display: none;">✕</button>
-        <br><br>
+        <br>
         <label for="youtube_url">Or paste a YouTube link:</label>
         <input type="url" id="youtube_url" name="youtube_url" placeholder="https://youtube.com/...">
-        <br><br>
-        <label for="instructions">Tell AI what to do with the transcript:</label>
-        <textarea id="instructions" name="instructions" rows="4" cols="50"
-            placeholder="Describe how you want the AI to transcribe your document"></textarea>
-        <br><br>
+        <br>
+        <label for="instructions">How do you want your transcript?</label>
+            <div style="position:relative; width:100%; max-width:400px; margin: 0 auto;">
+            <textarea id="instructions" name="instructions" rows="4" cols="50" style="width:100%; box-sizing:border-box; padding: 8px 8px;"></textarea>
+            <div id="animated-placeholder" style="
+                position:absolute; left:8px; top:8px; right:8px; pointer-events:none; color:#888; font-size:1em;
+                transition: opacity 0.4s, filter 0.4s, transform 0.4s;
+                white-space:pre-line; user-select:none; z-index:2;
+                text-align:left; padding-left:0; padding-right:0;
+            "></div>
+            </div>
+        <br>
         <button type="submit" id="submit-btn">Generate</button>
     <!-- Fallback: prevent default submit if JS fails to attach in time -->
     <script>
@@ -115,6 +122,85 @@
 <script>
 // Move script to end of body for reliability
 window.addEventListener("DOMContentLoaded", () => {
+    // Animated placeholder logic
+    const instructions = document.getElementById("instructions");
+    const placeholder = document.getElementById("animated-placeholder");
+    const placeholderTexts = [
+        "Simplify into paragraphs and headings",
+        "Summarize main points only",
+        "Make it a chaptered eBook",
+        "Transcribe as a Q&A format",
+        "Highlight action items"
+    ];
+    let placeholderIndex = 0;
+    let animating = false;
+
+    function showPlaceholder(text, animateOut = false) {
+        if (animateOut) {
+            placeholder.style.opacity = '0';
+            placeholder.style.filter = 'blur(4px)';
+            placeholder.style.transform = 'translateY(-5px)';
+            setTimeout(() => {
+                placeholder.textContent = text;
+                placeholder.style.transition = 'none';
+                placeholder.style.opacity = '0';
+                placeholder.style.filter = 'blur(4px)';
+                placeholder.style.transform = 'translateY(18px)';
+                // Force reflow
+                void placeholder.offsetWidth;
+                placeholder.style.transition = 'opacity 0.4s, filter 0.4s, transform 0.4s';
+                placeholder.style.opacity = '1';
+                placeholder.style.filter = 'blur(0)';
+                placeholder.style.transform = 'translateY(0)';
+            }, 400);
+        } else {
+            placeholder.textContent = text;
+            placeholder.style.opacity = '1';
+            placeholder.style.filter = 'blur(0)';
+            placeholder.style.transform = 'translateY(0)';
+        }
+    }
+
+    function cyclePlaceholder() {
+        if (document.activeElement === instructions || instructions.value) return;
+        animating = true;
+        const nextIndex = (placeholderIndex + 1) % placeholderTexts.length;
+        showPlaceholder(placeholderTexts[nextIndex], true);
+        placeholderIndex = nextIndex;
+        setTimeout(() => {
+            animating = false;
+        }, 800);
+    }
+
+    // Initial placeholder
+    showPlaceholder(placeholderTexts[0]);
+    let placeholderInterval = setInterval(cyclePlaceholder, 3000);
+
+    // Hide placeholder on focus or input
+    instructions.addEventListener('focus', () => {
+        placeholder.style.opacity = '0';
+    });
+    instructions.addEventListener('blur', () => {
+        if (!instructions.value) {
+            placeholder.style.opacity = '1';
+        }
+    });
+    instructions.addEventListener('input', () => {
+        if (instructions.value) {
+            placeholder.style.opacity = '0';
+        } else if (!animating) {
+            placeholder.style.opacity = '1';
+        }
+    });
+
+    // Pause cycling on focus/input
+    instructions.addEventListener('focus', () => clearInterval(placeholderInterval));
+    instructions.addEventListener('blur', () => {
+        if (!instructions.value) {
+            placeholderInterval = setInterval(cyclePlaceholder, 2500);
+        }
+    });
+
     // Get all DOM elements first
     const progressContainer = document.getElementById("progress-container");
     const audioInput = document.getElementById("audio_file");
