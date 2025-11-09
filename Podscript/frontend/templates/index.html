@@ -80,7 +80,7 @@
 </head>
 <body>
     <h1>Podscript</h1>
-    <form id="upload-form" method="POST" enctype="multipart/form-data">
+    <form id="upload-form" method="POST" enctype="multipart/form-data" style="transition: opacity 0.4s;">
     <label for="audio_file">Upload an audio file:</label>
         <input type="file" id="audio_file" name="audio_file" accept="audio/*">
         <button type="button" class="clear-file" id="clear-audio" title="Clear selected file" style="display: none;">✕</button>
@@ -116,12 +116,168 @@
                 <span id="progress-percentage">0%</span>
                 <span id="progress-status">Starting...</span>
             </div>
+            <button id="cancel-btn-subtle" style="position:absolute; top:8px; right:12px; background:transparent; color:#aaa; border:none; font-size:1.2em; cursor:pointer; opacity:0.5; transition:opacity 0.2s; z-index:10;" title="Cancel">&#10005;</button>
+        </div>
+    <button id="cancel-btn" style="margin:18px auto 0 auto;display:block;padding:8px 24px;font-size:1em;background:#fff;color:#222;border:1px solid #ddd;border-radius:6px;cursor:pointer;z-index:20;position:relative;">Cancel</button>
+        <div id="snake-game-container" style="display:none; margin: 30px auto 0 auto; text-align:center;">
+            <h3 style="margin-bottom:8px; color:#444;">Play Snake while you wait!</h3>
+            <button id="snake-play-btn" style="margin-bottom:10px;padding:6px 18px;font-size:1em;background:#fff;color:#222;border:1px solid #ddd;border-radius:6px;cursor:pointer;">Play</button>
+            <canvas id="snake-canvas" width="240" height="240" style="background:#222; border-radius:8px;display:none;"></canvas>
+            <button id="snake-replay-btn" style="margin-top:10px;padding:6px 18px;font-size:1em;background:#fff;color:#222;border:1px solid #ddd;border-radius:6px;cursor:pointer;display:none;">Replay</button>
+            <div style="color:#888; font-size:0.9em; margin-top:4px;">Use arrow keys</div>
         </div>
     </div>
     <div id="error-message" style="display:none;color:#c00;font-weight:bold;margin-top:20px;"></div>
+    <style>
+    .hide-on-generate {
+        opacity: 0 !important;
+        pointer-events: none !important;
+        height: 0 !important;
+        overflow: hidden !important;
+        transition: opacity 0.4s;
+    }
+    </style>
 <script>
 // Move script to end of body for reliability
 window.addEventListener("DOMContentLoaded", () => {
+    // Subtle cancel button logic (same as main cancel)
+    const cancelBtnSubtle = document.getElementById('cancel-btn-subtle');
+    cancelBtnSubtle.addEventListener('click', () => cancelBtn.click());
+    // Cancel button logic
+    const cancelBtn = document.getElementById('cancel-btn');
+    let currentEventSource = null;
+    let currentTaskId = null;
+    cancelBtn.addEventListener('click', () => {
+        if (currentEventSource) currentEventSource.close();
+        if (currentTaskId) {
+            fetch(`/cancel/${currentTaskId}`, {method: 'POST'});
+        }
+        stopSnakeGame();
+        progressContainer.style.display = 'none';
+        formElement.classList.remove('hide-on-generate');
+        errorMessage.classList.remove('hide-on-generate');
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Generate";
+        document.getElementById("instructions").disabled = false;
+        audioInput.disabled = false;
+        urlInput.disabled = false;
+    });
+    // Snake game logic
+    const snakeGameContainer = document.getElementById('snake-game-container');
+    const snakeCanvas = document.getElementById('snake-canvas');
+    const snakePlayBtn = document.getElementById('snake-play-btn');
+    const snakeReplayBtn = document.getElementById('snake-replay-btn');
+    let snakeGameActive = false;
+    let snakeInterval;
+    let snake, food, dx, dy, score, gameOver;
+    function startSnakeGame() {
+        snake = [{x:6, y:6}];
+        dx = 1; dy = 0;
+        food = {x: Math.floor(Math.random()*12), y: Math.floor(Math.random()*12)};
+        score = 0;
+        gameOver = false;
+        snakeGameActive = true;
+        snakeCanvas.style.display = '';
+        snakePlayBtn.style.display = 'none';
+        snakeReplayBtn.style.display = 'none';
+        drawSnakeGame();
+        if (snakeInterval) clearInterval(snakeInterval);
+        snakeInterval = setInterval(moveSnake, 180); // slower
+    }
+    function stopSnakeGame() {
+    snakeGameActive = false;
+    // Do NOT hide the container, just hide the canvas and replay button
+    snakeCanvas.style.display = 'none';
+    snakePlayBtn.style.display = '';
+    snakeReplayBtn.style.display = 'none';
+    if (snakeInterval) clearInterval(snakeInterval);
+    }
+    function drawSnakeGame() {
+        const ctx = snakeCanvas.getContext('2d');
+        ctx.clearRect(0,0,240,240);
+        // Draw food
+        ctx.fillStyle = '#e63946';
+        ctx.fillRect(food.x*20, food.y*20, 20, 20);
+        // Draw snake
+        ctx.fillStyle = '#a0c4ff';
+        for (const s of snake) ctx.fillRect(s.x*20, s.y*20, 20, 20);
+        // Draw score
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 16px Inter, Arial';
+        ctx.fillText('Score: '+score, 8, 230);
+        if (gameOver) {
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 24px Inter, Arial';
+            ctx.fillText('Game Over', 50, 120);
+            snakeReplayBtn.style.display = '';
+        }
+    }
+    function moveSnake() {
+        if (!snakeGameActive || gameOver) return;
+        const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+        // Wall collision
+        if (head.x<0||head.x>11||head.y<0||head.y>11) { gameOver=true; drawSnakeGame(); return; }
+        // Self collision
+        for (let i=0;i<snake.length;i++) if (snake[i].x===head.x&&snake[i].y===head.y) { gameOver=true; drawSnakeGame(); return; }
+        snake.unshift(head);
+        // Food
+        if (head.x===food.x&&head.y===food.y) {
+            score++;
+            food = {x: Math.floor(Math.random()*12), y: Math.floor(Math.random()*12)};
+        } else {
+            snake.pop();
+        }
+        drawSnakeGame();
+    }
+    document.addEventListener('keydown', e => {
+        if (!snakeGameActive || gameOver) return;
+        if (e.key==='ArrowUp' && dy!==1) {dx=0;dy=-1;}
+        else if (e.key==='ArrowDown' && dy!==-1) {dx=0;dy=1;}
+        else if (e.key==='ArrowLeft' && dx!==1) {dx=-1;dy=0;}
+        else if (e.key==='ArrowRight' && dx!==-1) {dx=1;dy=0;}
+    });
+
+    // Touch swipe support for mobile
+    let touchStartX = null, touchStartY = null;
+    snakeCanvas.addEventListener('touchstart', function(e) {
+        if (e.touches.length === 1) {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+        }
+    });
+    snakeCanvas.addEventListener('touchend', function(e) {
+        if (!snakeGameActive || gameOver || touchStartX === null || touchStartY === null) return;
+        const touchEndX = e.changedTouches[0].clientX;
+        const touchEndY = e.changedTouches[0].clientY;
+        const dxTouch = touchEndX - touchStartX;
+        const dyTouch = touchEndY - touchStartY;
+        if (Math.abs(dxTouch) > Math.abs(dyTouch)) {
+            // Horizontal swipe
+            if (dxTouch > 20 && dx !== -1) { dx = 1; dy = 0; } // right
+            else if (dxTouch < -20 && dx !== 1) { dx = -1; dy = 0; } // left
+        } else {
+            // Vertical swipe
+            if (dyTouch > 20 && dy !== -1) { dx = 0; dy = 1; } // down
+            else if (dyTouch < -20 && dy !== 1) { dx = 0; dy = -1; } // up
+        }
+        touchStartX = null;
+        touchStartY = null;
+    });
+    snakePlayBtn.addEventListener('click', () => {
+        snakeCanvas.style.display = '';
+        startSnakeGame();
+    });
+    snakeReplayBtn.addEventListener('click', () => {
+        startSnakeGame();
+    });
+    // Hide all except progress on submit
+    const formElement = document.getElementById('upload-form');
+    const errorMessage = document.getElementById('error-message');
+    function hideAllExceptProgress() {
+        formElement.classList.add('hide-on-generate');
+        errorMessage.classList.add('hide-on-generate');
+        // Optionally hide other elements if needed
+    }
     // Animated placeholder logic
     const instructions = document.getElementById("instructions");
     const placeholder = document.getElementById("animated-placeholder");
@@ -275,6 +431,8 @@ window.addEventListener("DOMContentLoaded", () => {
         document.getElementById("error-message").style.display = "none";
         // Show progress bar and temporarily enable all inputs to capture their values
         progressContainer.style.display = "block";
+        hideAllExceptProgress();
+        snakeGameContainer.style.display = '';
         // Temporarily enable all inputs to ensure they're included in FormData
         const wasAudioDisabled = audioInput.disabled;
         const wasUrlDisabled = urlInput.disabled;
@@ -303,15 +461,18 @@ window.addEventListener("DOMContentLoaded", () => {
             if (!taskId) {
                 throw new Error("Unexpected server response. Please try again.");
             }
-            const eventSource = new EventSource(`/progress/${taskId}`);
-            eventSource.onmessage = (event) => {
+            currentTaskId = taskId;
+            currentEventSource = new EventSource(`/progress/${taskId}`);
+            currentEventSource.onmessage = (event) => {
                 const progressData = JSON.parse(event.data);
                 if (progressData.error) {
-                    eventSource.close();
+                    currentEventSource.close();
                     showError(progressData.error);
+                    stopSnakeGame();
                 } else if (progressData.complete) {
-                    eventSource.close();
+                    currentEventSource.close();
                     updateProgress(100, "Complete! Redirecting...");
+                    stopSnakeGame();
                     setTimeout(() => {
                         window.location.href = `/result/${taskId}`;
                     }, 1000);
@@ -319,12 +480,14 @@ window.addEventListener("DOMContentLoaded", () => {
                     updateProgress(progressData.progress, progressData.status);
                 }
             };
-            eventSource.onerror = () => {
-                eventSource.close();
+            currentEventSource.onerror = () => {
+                currentEventSource.close();
                 showError("Connection lost. Please try again.");
+                stopSnakeGame();
             };
         } catch (error) {
             showError(error.message);
+            stopSnakeGame();
         }
     });
 
@@ -353,6 +516,10 @@ window.addEventListener("DOMContentLoaded", () => {
         const errorDiv = document.getElementById("error-message");
         errorDiv.textContent = message;
         errorDiv.style.display = "block";
+        // Show form and error again if there was an error
+        formElement.classList.remove('hide-on-generate');
+        errorDiv.classList.remove('hide-on-generate');
+        stopSnakeGame();
     }
 });
 </script>

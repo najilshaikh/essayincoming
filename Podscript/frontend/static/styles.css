@@ -1,3 +1,9 @@
+/* Center the Snake game Replay button */
+#snake-replay-btn {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
 body {
     font-family: "Inter", Helvetica, sans-serif;
     text-align: center;
@@ -248,6 +254,11 @@ body.light-mode pre, body.light-mode code {
     button[type="submit"] {
         width: 100%;
         font-size: 1em;
+    }
+
+    /* Move progress bar higher on mobile */
+    #progress-container {
+        margin-top: 50px !important;
     }
 }
 /* ...existing code... */
