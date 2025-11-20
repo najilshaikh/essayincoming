@@ -1,0 +1,18 @@
+<svg width="32" height="32" xmlns="http://www.w3.org/2000/svg">
+  <!-- Rounded square background -->
+  <rect width="32" height="32" rx="6" fill="black"/>
+  
+  <!-- Simplified icon: waveform to lines -->
+  <!-- Waveform (left) -->
+  <rect x="4" y="9" width="2.5" height="13.5" fill="white" rx="1.25"/>
+  <rect x="8" y="4.5" width="2.5" height="22" fill="white" rx="1.25"/>
+  <rect x="12" y="7.25" width="2.5" height="17" fill="white" rx="1.25"/>
+  
+  <!-- Lines (right) -->
+  <rect x="18" y="8" width="7" height="1.5" fill="white" rx="0.75"/>
+  <rect x="18" y="11.5" width="10" height="1.5" fill="white" rx="0.75"/>
+  <rect x="18" y="15" width="9" height="1.5" fill="white" rx="0.75"/>
+  <rect x="18" y="18.5" width="7" height="1.5" fill="white" rx="0.75"/>
+  <rect x="18" y="22" width="10" height="1.5" fill="white" rx="0.75"/>
+
+</svg>

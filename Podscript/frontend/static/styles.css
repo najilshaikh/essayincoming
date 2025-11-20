@@ -1,9 +1,5 @@
-/* Center the Snake game Replay button */
-#snake-replay-btn {
-    display: block;
-    margin-left: auto;
-    margin-right: auto;
-}
+/* Thicker outline for input and textarea on focus */
+
 body {
     font-family: "Inter", Helvetica, sans-serif;
     text-align: center;
@@ -12,7 +8,10 @@ body {
 
 /* h1 color is now controlled by theme classes */
 
-/* Form elements */
+
+/* ------------------------------
+   FILE UPLOAD + INPUT ELEMENTS
+------------------------------ */
 
 input[for="audio_file"]{
     color: black;
@@ -29,55 +28,71 @@ label[for="audio_file"] {
     color: rgb(0, 0, 0);
 }
 
-label[for="youtube_url"] {
-    color: rgb(0, 0, 0);
-}
-
-label[for="instructions"] {
-    color: rgb(0, 0, 0);
-}
-
-
-
 input[type="file"]{
     padding: 8px;
     width: 60%;
     max-width: 400px;
-    border-radius: 4px;
+    border-radius: 6px;
     border: 1px solid #666;
     margin-bottom: 15px;
     color: #000000;
     font-family: "Inter", Helvetica, sans-serif;
+}
+
+
+/* ------------------------------
+   YOUTUBE LINK SECTION
+------------------------------ */
+
+label[for="youtube_url"] {
+    color: rgb(0, 0, 0);
 }
 
 input[type="url"]{
     padding: 8px;
     width: 60%;
     max-width: 400px;
-    border-radius: 4px;
+    outline: 20px;
+    border-radius: 6px;
     border: 1px solid #666;
     margin-bottom: 15px;
     color: #000000;
     font-family: "Inter", Helvetica, sans-serif;
+}
+
+
+/* ------------------------------
+   DESCRIPTION / INSTRUCTIONS
+------------------------------ */
+
+label[for="instructions"] {
+    color: rgb(0, 0, 0);
 }
 
 textarea {
     padding: 8px;
     width: 60%;
     max-width: 400px;
-    border-radius: 4px;
-    border: 1px solid #666;
+    border-radius: 6px;
+    border: 1.5px solid #86868b;
     margin-bottom: 15px;
-    color: #000000;
+    color: #494949;
     font-family: "Inter", Helvetica, sans-serif;
 }
 
-/* Submit button */
+input:focus, textarea:focus {
+    outline: 2px solid #000000;
+}
+
+/* ------------------------------
+   GENERATE BUTTON
+------------------------------ */
+
 button[type="submit"] {
     color: rgb(0, 0, 0);
     background-color: transparent;
     border: 1px solid rgb(0, 0, 0);
-    border-radius: 4px;
+    border-radius: 6px;
     padding: 8px 16px;
     cursor: pointer;
     margin-top: 10px;
@@ -88,9 +103,95 @@ button[type="submit"]:hover {
     background-color: rgba(255, 255, 255, 0.1);
 }
 
-/* Ebook viewer container (viewer.html only) */
 
-/* Ebook viewer theme styles (only affect viewer.html) */
+/* ------------------------------
+   CLEAR FILE BUTTON
+------------------------------ */
+
+.file-input-wrapper {
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+}
+
+.clear-file {
+    background: none;
+    border: none;
+    color: rgb(0, 0, 0);
+    font-size: 18px;
+    margin-left: 5px;
+    cursor: pointer;
+    padding: 0 5px;
+    line-height: 1;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+}
+
+.clear-file:hover {
+    opacity: 1;
+}
+
+
+/* ------------------------------
+   PROGRESS BAR + GAME
+------------------------------ */
+
+#progress-container {
+    margin: 20px auto;
+    max-width: 500px;
+    text-align: center;
+}
+
+#progress-container {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s cubic-bezier(.4,0,.2,1), transform 0.7s cubic-bezier(.4,0,.2,1);
+}
+#progress-container.animated-in {
+    opacity: 1;
+    transform: none;
+}
+
+.progress-bar-wrapper {
+    background: #333;
+    border-radius: 8px;
+    padding: 20px;
+    margin: 20px 0;
+}
+
+.progress-bar {
+    background: #555;
+    height: 20px;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.progress-fill {
+    background: whitesmoke;
+    height: 100%;
+    width: 0%;
+    transition: width 0.3s ease;
+}
+
+.progress-text {
+    color: whitesmoke;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+/* Center the Snake game Replay button */
+#snake-replay-btn {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+
+/* ------------------------------
+   DOWNLOAD / VIEWER STYLES
+------------------------------ */
+
 .ebook-container {
     text-align: left;
     max-width: 950px;
@@ -103,6 +204,7 @@ button[type="submit"]:hover {
     font-size: 1.2em;
     /* box-shadow: 0 2px 16px rgba(0,0,0,0.2); */
 }
+
 body.dark-mode, .ebook-container.dark-mode, .ebook-container.dark-mode * {
     background: #000 !important;
     color: #fff !important;
@@ -120,7 +222,6 @@ body.light-mode, .ebook-container.light-mode, .ebook-container.light-mode * {
 .ebook-container h4,
 .ebook-container h5,
 .ebook-container h6 {
-    /* color is now controlled by theme classes */
     margin-top: 1em;
     margin-bottom: 0.5em;
 }
@@ -131,7 +232,6 @@ body.light-mode, .ebook-container.light-mode, .ebook-container.light-mode * {
     line-height: 1.5;
 }
 
-/* Markdown formatting styles */
 .ebook-container h1 {
     font-size: 1.8em;
     font-weight: bold;
@@ -159,8 +259,8 @@ body.light-mode, .ebook-container.light-mode, .ebook-container.light-mode * {
 .ebook-container strong,
 .ebook-container b {
     font-weight: bold;
-    /* color is now controlled by theme classes */
 }
+
 body.dark-mode pre, body.dark-mode code {
     background: #222;
     color: #eee;
@@ -194,31 +294,10 @@ body.light-mode pre, body.light-mode code {
     list-style-type: decimal;
 }
 
-.file-input-wrapper {
-    display: inline-flex;
-    align-items: center;
-    position: relative;
-}
 
-.clear-file {
-    background: none;
-    border: none;
-    color: rgb(0, 0, 0);
-    font-size: 18px;
-    margin-left: 5px;
-    cursor: pointer;
-    padding: 0 5px;
-    line-height: 1;
-    opacity: 0.6;
-    transition: opacity 0.2s;
-}
-
-.clear-file:hover {
-    opacity: 1;
-}
-
-/* filepath: Podscript/frontend/static/styles.css */
-/* ...existing code... */
+/* ------------------------------
+   RESPONSIVE DESIGN
+------------------------------ */
 
 @media (max-width: 600px) {
     .icon-btn, .pdf-btn-wrapper, #toggle-theme-btn {
@@ -260,43 +339,4 @@ body.light-mode pre, body.light-mode code {
     #progress-container {
         margin-top: 50px !important;
     }
-}
-/* ...existing code... */
-
-/* ADD PROGRESS BAR STYLES HERE */
-/* (after all your existing CSS) */
-
-/* Progress bar styling */
-#progress-container {
-    margin: 20px auto;
-    max-width: 500px;
-    text-align: center;
-}
-
-.progress-bar-wrapper {
-    background: #333;
-    border-radius: 8px;
-    padding: 20px;
-    margin: 20px 0;
-}
-
-.progress-bar {
-    background: #555;
-    height: 20px;
-    border-radius: 10px;
-    overflow: hidden;
-    margin-bottom: 10px;
-}
-
-.progress-fill {
-    background: whitesmoke;
-    height: 100%;
-    width: 0%;
-    transition: width 0.3s ease;
-}
-
-.progress-text {
-    color: whitesmoke;
-    font-size: 14px;
-    line-height: 1.4;
 }

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up</title>
+    <link rel="stylesheet" href="../static/signup.css">
+    <style>
+    </style>
+</head>
+<body>
+    <div class="signup-container">
+        <h1>Sign Up</h1>
+        <div style="color:#aaa; margin-bottom:1.2rem;">Create notes in minutes. No credit card required.</div>
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}
+              <div style="background:#2d2d34;color:#ffb4b4;padding:0.7rem 1rem;border-radius:6px;margin-bottom:1rem;text-align:center;">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+        <button class="google-btn"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" style="width:22px;vertical-align:middle;">Continue with Google</button>
+        <div class="divider">OR</div>
+        <form method="post" action="/signup">
+            <div class="names" style="display:flex; gap:0.7rem; flex-wrap:wrap;">
+                <div style="flex:1;">
+                    <label for="first_name">First name</label>
+                    <input type="text" id="first_name" name="first_name" required>
+                </div>
+                <div style="flex:1;">
+                    <label for="last_name">Last name</label>
+                    <input type="text" id="last_name" name="last_name" required>
+                </div>
+            </div>
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required>
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+            <button class="signup-btn" type="submit">Create an account</button>
+        </form>
+        <div class="signin-link">Already have an account? <a href="/login">Sign in</a></div>
+        <div class="terms">By creating or entering an account, you agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</div>
+    </div>
+</body>
+</html>

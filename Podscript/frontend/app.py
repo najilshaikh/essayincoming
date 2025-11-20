@@ -1,3 +1,10 @@
+
+# Place this after app and db are initialized
+
+# ...existing code...
+
+# Add this route after app and db are set up
+
 from dotenv import load_dotenv
 from pathlib import Path
 import os
@@ -42,7 +49,7 @@ import sys
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 #print("🐍 Running with:", sys.executable)
 #print("🔢 Python version:", sys.version)
-from flask import Flask, render_template, request, Response, jsonify
+from flask import Flask, render_template, request, Response, jsonify, redirect, url_for, flash
 import markdown
 import json
 
@@ -60,7 +67,57 @@ from backend.transcribe_to_ebook import (
 
 import backend.transcribe_to_ebook as t
 print("Loaded from:", t.__file__)
+from flask_sqlalchemy import SQLAlchemy
+from models import db, User as BaseUser
+from flask_login import LoginManager, login_user, logout_user, login_required, UserMixin, current_user
+from flask_mail import Mail, Message
+from itsdangerous import URLSafeTimedSerializer
 
+app = Flask(__name__)
+app.secret_key = os.getenv("SECRET_KEY", "dev-secret-key")
+db_url = os.getenv('DATABASE_URL')
+if db_url:
+    # Ensure compatibility with SQLAlchemy if using postgres://
+    if db_url.startswith('postgres://'):
+        db_url = db_url.replace('postgres://', 'postgresql://', 1)
+    app.config['SQLALCHEMY_DATABASE_URI'] = db_url
+    print(f"✅ Using PostgreSQL: {db_url}")
+else:
+    raise Exception("❌ DATABASE_URL is missing. PostgreSQL is required for production. Please set the DATABASE_URL environment variable.")
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+db.init_app(app)
+
+
+# Update User model to inherit UserMixin
+class User(BaseUser, UserMixin):
+    pass
+
+# Add this route after app and db are set up
+@app.route('/create_db')
+def create_db():
+    db.create_all()
+    return 'Database tables created!'
+
+# Initialize Flask-Login
+login_manager = LoginManager()
+login_manager.init_app(app)
+login_manager.login_view = 'login'
+
+@login_manager.user_loader
+def load_user(user_id):
+    return User.query.get(int(user_id))
+
+# Mail config (update with your SMTP credentials)
+app.config['MAIL_SERVER'] = 'mail.privateemail.com'
+app.config['MAIL_PORT'] = 587
+app.config['MAIL_USE_TLS'] = True
+app.config['MAIL_USERNAME'] = 'support@podscript.cc'  # <-- set your email
+app.config['MAIL_PASSWORD'] = 'pleaseFix@podscript.cc'         # <-- set your password
+app.config['MAIL_DEFAULT_SENDER'] = 'support@podscript.cc'
+
+mail = Mail(app)
+serializer = URLSafeTimedSerializer(app.secret_key or 'dev-secret-key')
 
 # Local fallback for progress tracking if Redis is not available
 USE_LOCAL_PROGRESS = False
@@ -80,7 +137,54 @@ except Exception as e:
     r = None
     progress_data = {}
 
-app = Flask(__name__)
+@app.route('/signup', methods=['GET', 'POST'])
+def signup():
+    if request.method == 'POST':
+        first_name = request.form['first_name']
+        last_name = request.form['last_name']
+        email = request.form['email']
+        password = request.form['password']
+        # Only check if email is unique
+        if User.query.filter_by(email=email).first():
+            flash('Email already registered.')
+            return redirect(url_for('signup'))
+        # Use email as username for authentication
+        user = User(username=email, email=email)  # username and email are both the email
+        user.set_password(password)
+        db.session.add(user)
+        db.session.commit()
+        flash('Account created! You are now logged in.')
+        login_user(user)
+        return render_template('index.html')
+    return render_template('signup.html')
+
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    if request.method == 'POST':
+        email = request.form['email']
+        password = request.form['password']
+        user = User.query.filter_by(email=email).first()
+        if user and user.check_password(password):
+            login_user(user)
+            flash('Login successful!')
+            return render_template('index.html')
+        else:
+            flash('Invalid email or password.')
+            return redirect(url_for('login'))
+    return render_template('signin.html')
+
+@app.route('/logout')
+@login_required
+def logout():
+    logout_user()
+    flash('You have been logged out.')
+    return redirect(url_for('login'))
+
+# Example of a protected route
+@app.route('/dashboard')
+@login_required
+def dashboard():
+    return f"Hello, {current_user.username}! This is your dashboard."
 
 # Cancel endpoint: mark a task as canceled
 @app.route('/cancel/<task_id>', methods=['POST'])
@@ -158,7 +262,7 @@ def index():
 
         # Return task ID to client
         return jsonify({'task_id': task_id})
-    return render_template("index.html")
+    return render_template("hero.html")
 
 def process_audio_background(task_id, youtube_url, uploaded_filepath, instructions):
     def is_canceled():
@@ -310,6 +414,40 @@ def get_result(task_id):
             return render_template("index.html", error="Processing not complete yet")
     print("Debug - Task not found")
     return render_template("index.html", error="Task not found or not complete")
+
+@app.route('/forgot-password', methods=['GET', 'POST'])
+def forgot_password():
+    if request.method == 'POST':
+        email = request.form['email']
+        user = User.query.filter_by(email=email).first()
+        if user:
+            token = serializer.dumps(email, salt='password-reset-salt')
+            reset_url = url_for('reset_password', token=token, _external=True)
+            msg = Message('Password Reset Request', recipients=[email])
+            msg.body = f'Click the link to reset your password: {reset_url}'
+            mail.send(msg)
+            flash('Password reset email sent!')
+        else:
+            flash('No account with that email.')
+        return redirect(url_for('forgot_password'))
+    return render_template('forgot_password.html')
+
+@app.route('/reset-password/<token>', methods=['GET', 'POST'])
+def reset_password(token):
+    try:
+        email = serializer.loads(token, salt='password-reset-salt', max_age=3600)
+    except Exception:
+        flash('The reset link is invalid or has expired.')
+        return redirect(url_for('forgot_password'))
+    user = User.query.filter_by(email=email).first()
+    if request.method == 'POST':
+        password = request.form['password']
+        if user:
+            user.set_password(password)
+            db.session.commit()
+            flash('Password updated! You can now log in.')
+            return redirect(url_for('login'))
+    return render_template('reset_password.html', token=token)
 
 if __name__ == "__main__":
     app.run(host='0.0.0.0', port=int(os.environ.get('PORT', 5000)))

@@ -1,0 +1,45 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In</title>
+    <link rel="stylesheet" href="../static/signin.css">
+</head>
+<body>
+    <div class="auth-container">
+        <h1>Login</h1>
+        <div style="color:#aaa; margin-bottom:1.2rem;">Create notes in minutes. Free forever. No credit card required.</div>
+        <button class="google-btn"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">Continue with Google</button>
+        <!--button class="apple-btn"><img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg" alt="Apple">Continue with Apple</button-->
+        <div class="divider">OR</div>
+        <form method="POST" action="{{ url_for('login') }}">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="sarthak@example.com" required>
+            </div>
+            <div class="form-group" style="display:flex; justify-content:space-between; align-items:center;">
+                <label for="password" style="margin-bottom:0;">Password</label>
+            </div>
+            <div class="form-group">
+                <input type="password" id="password" name="password" required>
+            </div>
+                <a href="{{ url_for('forgot_password') }}" style="font-size:0.98rem; color:#fff; text-decoration:underline;">Forgot your password?</a>
+            <button type="submit">Login</button>
+        </form>
+        <div class="signup-link">Don't have an account? <a href="{{ url_for('signup') }}">Sign up</a></div>
+        <div class="terms">By creating or entering an account, you agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</div>
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <ul class="flashes">
+              {% for message in messages %}
+                <li>{{ message }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        {% endwith %}
+    </div>
+    <div class="footer">Learn more about Podscript.cc</div>
+</body>
+</html>
