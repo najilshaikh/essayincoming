@@ -1,10 +1,7 @@
 
 # Place this after app and db are initialized
-
 # ...existing code...
-
 # Add this route after app and db are set up
-
 from dotenv import load_dotenv
 from pathlib import Path
 import os
