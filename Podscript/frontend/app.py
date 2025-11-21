@@ -2,6 +2,7 @@
 # Place this after app and db are initialized
 # ...existing code...
 # Add this route after app and db are set up
+from models import db, User as BaseUser
 from dotenv import load_dotenv
 from pathlib import Path
 import os
@@ -65,7 +66,6 @@ from backend.transcribe_to_ebook import (
 import backend.transcribe_to_ebook as t
 print("Loaded from:", t.__file__)
 from flask_sqlalchemy import SQLAlchemy
-from models import db, User as BaseUser
 from flask_login import LoginManager, login_user, logout_user, login_required, UserMixin, current_user
 from flask_mail import Mail, Message
 from itsdangerous import URLSafeTimedSerializer
