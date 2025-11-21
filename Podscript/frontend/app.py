@@ -2,11 +2,19 @@
 # Place this after app and db are initialized
 # ...existing code...
 # Add this route after app and db are set up
+import os, sys
+
+print("=== DEBUG PATH INFO ===")
+print("WORKING DIRECTORY:", os.getcwd())
+print("APP.PY DIRECTORY:", os.path.dirname(__file__))
+print("FILES IN APP DIRECTORY:", os.listdir(os.path.dirname(__file__)))
+print("PYTHON SEARCH PATH:", sys.path)
+print("=== END DEBUG ===")
+
 from models import db, User as BaseUser
 print("✅ Successfully imported models.py and loaded db, User.")
 from dotenv import load_dotenv
 from pathlib import Path
-import os
 
 
 
