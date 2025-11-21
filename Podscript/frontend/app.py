@@ -3,6 +3,7 @@
 # ...existing code...
 # Add this route after app and db are set up
 from models import db, User as BaseUser
+print("✅ Successfully imported models.py and loaded db, User.")
 from dotenv import load_dotenv
 from pathlib import Path
 import os
