@@ -1,7 +1,11 @@
+html, body, *, *:before, *:after {
+    box-sizing: border-box;
+}
+
 body {
     background: #18181b;
     color: #fff;
-    font-family: 'Inter', sans-serif;
+    font-family: "Inter", Helvetica, sans-serif;
     min-height: 100vh;
     margin: 0;
     display: flex;
@@ -11,10 +15,10 @@ body {
 }
 .signup-container {
     background: #18181b;
-    border: 1.5px solid #444;
+    border: 2px solid #444;
     border-radius: 18px;
     padding: 2.5rem 2rem 2rem 2rem;
-    max-width: 500px;
+    max-width: 550px;
     width: 70%;
     box-shadow: 0 2px 24px 0 #000a;
     margin: 2rem auto;
@@ -62,20 +66,21 @@ body {
 .signup-container form {
     display: flex;
     flex-direction: column;
-    gap: 0.7rem;
 }
 .signup-container input {
     background: #232323;
     border: 1px solid #333;
-    border-radius: 8px;
-    padding: 0.7rem 0rem;
+    border-radius: 12px;
+    padding: 12px;
     color: #fff;
     font-size: 1rem;
 }
-.signup-container label {
-    font-size: 0.98rem;
-    color: #ccc;
-    margin-bottom: 0.2rem;
+.form-group label {
+    display: block;
+    margin-bottom: 0.4rem;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 500;
 }
 .signup-container .signup-btn {
     background: #7c3aed;
@@ -112,11 +117,12 @@ body {
     text-decoration: underline;
 }
 /************************/
+
 .names #first_name {
     width: 100%;
-    padding: 0.7rem 0rem;
+    padding: 12px;
     border: 1.5px solid #444;
-    border-radius: 8px;
+    border-radius: 12px;
     font-size: 1rem;
     background: #232323;
     color: #fff;
@@ -125,12 +131,16 @@ body {
 
 .names #last_name {
     width: 100%;
-    padding: 0.7rem 0rem;
+    padding: 12px;
     border: 1.5px solid #444;
-    border-radius: 8px;
+    border-radius: 12px;
     font-size: 1rem;
     background: #232323;
     color: #fff;
     transition: border 0.2s, background 0.2s;
 }
-    */
+    
+
+
+
+*/

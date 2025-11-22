@@ -5,6 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign In</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="../static/signin.css">
 </head>
 <body>
@@ -17,12 +19,10 @@
         <form method="POST" action="{{ url_for('login') }}">
             <div class="form-group">
                 <label for="email">Email</label>
-                <input type="email" id="email" name="email" placeholder="Najil@example.com" required>
-            </div>
-            <div class="form-group" style="display:flex; justify-content:space-between; align-items:center;">
-                <label for="password" style="margin-bottom:0;">Password</label>
+                <input type="email" id="email" name="email" required>
             </div>
             <div class="form-group">
+                <label for="password">Password</label>
                 <input type="password" id="password" name="password" required>
             </div>
                 <a href="{{ url_for('forgot_password') }}" style="font-size:0.98rem; color:#fff; text-decoration:underline;">Forgot your password?</a>

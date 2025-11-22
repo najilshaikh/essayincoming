@@ -1,23 +1,27 @@
 
+html, body, *, *:before, *:after {
+    box-sizing: border-box;
+}
+
 body {
     background: #18181b;
-    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    font-family: "Inter", Helvetica, sans-serif;
     margin: 0;
     padding: 0;
     color: #fff;
 }
 
 .auth-container {
-    background: #232329;
-    max-width: 420px;
+    background: #18181b;
+    max-width: 500px;
     margin: 48px auto 0 auto;
-    padding: 2.5rem 2.5rem 2rem 2.5rem;
+    padding: 36px 40px 32px 40px;
     border-radius: 18px;
-    box-shadow: 0 4px 24px rgba(0,0,0,0.18), 0 1.5px 4px rgba(0,0,0,0.10);
+    box-shadow: 0 2px 24px 0 #000a;
     display: flex;
     flex-direction: column;
     align-items: center;
-    border: 2px solid #39394a;
+    border: 2px solid #444;
 }
 
 .auth-container h1 {
@@ -100,13 +104,16 @@ body {
 }
 .form-group input {
     width: 100%;
-    padding: 0.7rem 0rem;
+    margin: 0 auto;    /* centers the input */
+    display: block;    /* required for margin auto */
+    padding: 12px;
     border: 1.5px solid #39394a;
     border-radius: 8px;
     font-size: 1rem;
     background: #232329;
     color: #fff;
     transition: border 0.2s, background 0.2s;
+    align-items: center;
 }
 .form-group input:focus {
     border: 1.5px solid #4f8cff;
