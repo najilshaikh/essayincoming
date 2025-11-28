@@ -76,67 +76,115 @@
             .clear-file:active {
                 background: #eee;
             }
+            .custom-upload-btn {
+                display: inline-block;
+                padding: 10px 20px;
+                margin-top: 8px;
+                background-color: #007bff;
+                color: white;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+                font-size: 1em;
+                text-align: center;
+                transition: background-color 0.3s, transform 0.1s;
+            }
+            .custom-upload-btn:hover {
+                background-color: #0056b3;
+            }
+            .custom-upload-btn:active {
+                transform: scale(0.98);
+            }
         </style>
 </head>
 <body>
-    <h1>Podscript</h1>
-    <form id="upload-form" method="POST" enctype="multipart/form-data" style="transition: opacity 0.4s;">
-    <label for="audio_file">Upload an audio file:</label>
-        <input type="file" id="audio_file" name="audio_file" accept="audio/*">
-        <button type="button" class="clear-file" id="clear-audio" title="Clear selected file" style="display: none;">✕</button>
-        <br>
-        <label for="youtube_url">Or paste a YouTube link:</label>
-        <input type="url" id="youtube_url" name="youtube_url" placeholder="https://youtube.com/...">
-        <br>
-        <label for="instructions">How do you want your transcript?</label>
-            <div style="position:relative; width:100%; max-width:400px; margin: 0 auto;">
-            <textarea id="instructions" name="instructions" rows="4" cols="50" style="width:100%; box-sizing:border-box; padding: 8px 8px;"></textarea>
-            <div id="animated-placeholder" style="
-                position:absolute; left:8px; top:8px; right:8px; pointer-events:none; color:#888; font-size:1em;
-                transition: opacity 0.4s, filter 0.4s, transform 0.4s;
-                white-space:pre-line; user-select:none; z-index:2;
-                text-align:left; padding-left:0; padding-right:0;
-            "></div>
+    <div class="container">
+        <aside class="sidebar">
+            <h2 style="margin-top:0; color:hsl(0,0%,100%); font-size:1.3em;">Your eBooks</h2>
+            <ul class="ebook-list">
+                <li>eBook Title 1</li>
+                <li>eBook Title 2</li>
+                <li>eBook Title 3</li>
+            </ul>
+            <div class="sidebar-resize-handle"></div>
+        </aside>
+        <main class="main-content">
+            <h1>Podscript</h1>
+            <form id="upload-form" method="POST" enctype="multipart/form-data" style="transition: opacity 0.4s;">
+                <label for="audio_file">Upload an audio file:</label>
+                <label for="audio_file" class="custom-upload-btn">Choose File</label>
+                <input type="file" id="audio_file" name="audio_file" accept="audio/*" style="display:none;">
+                <button type="button" class="clear-file" id="clear-audio" title="Clear selected file" style="display: none;">✕</button>
+                <br>
+                <label for="youtube_url">Or paste a YouTube link:</label>
+                <input type="url" id="youtube_url" name="youtube_url" placeholder="https://youtube.com/...">
+                <br>
+                <label for="instructions">How do you want your transcript?</label>
+                <div style="position:relative; width:100%; max-width:400px; margin: 0 auto;">
+                    <textarea id="instructions" name="instructions" rows="4" cols="50" style="width:100%; box-sizing:border-box; padding: 8px 8px;"></textarea>
+                    <div id="animated-placeholder" style="
+                        position:absolute; left:8px; top:8px; right:8px; pointer-events:none; color:#888; font-size:1em;
+                        transition: opacity 0.4s, filter 0.4s, transform 0.4s;
+                        white-space:pre-line; user-select:none; z-index:2;
+                        text-align:left; padding-left:0; padding-right:0;
+                    "></div>
+                </div>
+                <br>
+                <button type="submit" id="submit-btn">Generate</button>
+                <script>
+                    document.getElementById('upload-form').onsubmit = function(e) { return false; };
+                </script>
+            </form>
+            <br>
+            <div id="progress-container" style="display: none;">
+                <div class="progress-bar-wrapper">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span id="progress-percentage">0%</span>
+                        <span id="progress-status">Starting...</span>
+                    </div>
+                    <button id="cancel-btn-subtle" style="position:absolute; top:8px; right:12px; background:transparent; color:#aaa; border:none; font-size:1.2em; cursor:pointer; opacity:0.5; transition:opacity 0.2s; z-index:10;" title="Cancel">&#10005;</button>
+                </div>
+                <button id="cancel-btn" style="margin:18px auto 0 auto;display:block;padding:8px 24px;font-size:1em;background:#fff;color:#222;border:1px solid #ddd;border-radius:6px;cursor:pointer;z-index:20;position:relative;">Cancel</button>
+                <div id="snake-game-container" style="display:none; margin: 30px auto 0 auto; text-align:center;">
+                    <h3 style="margin-bottom:8px; color:#444;">Play Snake while you wait!</h3>
+                    <button id="snake-play-btn" style="margin-bottom:10px;padding:6px 18px;font-size:1em;background:#fff;color:#222;border:1px solid #ddd;border-radius:6px;cursor:pointer;">Play</button>
+                    <canvas id="snake-canvas" width="240" height="240" style="background:#222; border-radius:8px;display:none;"></canvas>
+                    <button id="snake-replay-btn" style="margin-top:10px;padding:6px 18px;font-size:1em;background:#fff;color:#222;border:1px solid #ddd;border-radius:6px;cursor:pointer;display:none;">Replay</button>
+                    <div style="color:#888; font-size:0.9em; margin-top:4px;">Use arrow keys</div>
+                </div>
             </div>
-        <br>
-        <button type="submit" id="submit-btn">Generate</button>
-    <!-- Fallback: prevent default submit if JS fails to attach in time -->
-    <script>
-      document.getElementById('upload-form').onsubmit = function(e) { return false; };
-    </script>
-    </form>
-    <br>
-    <!-- Hidden by default, shown when processing starts -->
-    <div id="progress-container" style="display: none;">
-        <div class="progress-bar-wrapper">
-            <div class="progress-bar">
-                <div class="progress-fill" id="progress-fill"></div>
-            </div>
-            <div class="progress-text">
-                <span id="progress-percentage">0%</span>
-                <span id="progress-status">Starting...</span>
-            </div>
-            <button id="cancel-btn-subtle" style="position:absolute; top:8px; right:12px; background:transparent; color:#aaa; border:none; font-size:1.2em; cursor:pointer; opacity:0.5; transition:opacity 0.2s; z-index:10;" title="Cancel">&#10005;</button>
-        </div>
-    <button id="cancel-btn" style="margin:18px auto 0 auto;display:block;padding:8px 24px;font-size:1em;background:#fff;color:#222;border:1px solid #ddd;border-radius:6px;cursor:pointer;z-index:20;position:relative;">Cancel</button>
-        <div id="snake-game-container" style="display:none; margin: 30px auto 0 auto; text-align:center;">
-            <h3 style="margin-bottom:8px; color:#444;">Play Snake while you wait!</h3>
-            <button id="snake-play-btn" style="margin-bottom:10px;padding:6px 18px;font-size:1em;background:#fff;color:#222;border:1px solid #ddd;border-radius:6px;cursor:pointer;">Play</button>
-            <canvas id="snake-canvas" width="240" height="240" style="background:#222; border-radius:8px;display:none;"></canvas>
-            <button id="snake-replay-btn" style="margin-top:10px;padding:6px 18px;font-size:1em;background:#fff;color:#222;border:1px solid #ddd;border-radius:6px;cursor:pointer;display:none;">Replay</button>
-            <div style="color:#888; font-size:0.9em; margin-top:4px;">Use arrow keys</div>
-        </div>
+            <div id="error-message" style="display:none;color:#c00;font-weight:bold;margin-top:20px;"></div>
+        </main>
     </div>
-    <div id="error-message" style="display:none;color:#c00;font-weight:bold;margin-top:20px;"></div>
-    <style>
-    .hide-on-generate {
-        opacity: 0 !important;
-        pointer-events: none !important;
-        height: 0 !important;
-        overflow: hidden !important;
-        transition: opacity 0.4s;
-    }
-    </style>
+    <script>
+    // Sidebar resize logic
+    const sidebar = document.querySelector('.sidebar');
+    const handle = document.querySelector('.sidebar-resize-handle');
+    let isResizing = false;
+
+    handle.addEventListener('mousedown', function(e) {
+        isResizing = true;
+        document.body.style.cursor = 'ew-resize';
+        document.body.style.userSelect = 'none';
+    });
+    document.addEventListener('mousemove', function(e) {
+        if (!isResizing) return;
+        const containerLeft = sidebar.parentElement.getBoundingClientRect().left;
+        let newWidth = e.clientX - containerLeft;
+        newWidth = Math.max(160, Math.min(newWidth, 400)); // min/max width
+        sidebar.style.width = newWidth + 'px';
+    });
+    document.addEventListener('mouseup', function() {
+        if (isResizing) {
+            isResizing = false;
+            document.body.style.cursor = '';
+            document.body.style.userSelect = '';
+        }
+    });
+    </script>
 <script>
 // Move script to end of body for reliability
 window.addEventListener("DOMContentLoaded", () => {

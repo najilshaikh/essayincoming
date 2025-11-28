@@ -76,7 +76,7 @@ import backend.transcribe_to_ebook as t
 print("Loaded from:", t.__file__)
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, login_user, logout_user, login_required, UserMixin, current_user
-from flask_mail import Mail, Message
+import resend
 from itsdangerous import URLSafeTimedSerializer
 
 app = Flask(__name__)
@@ -114,16 +114,26 @@ login_manager.login_view = 'login'
 def load_user(user_id):
     return User.query.get(int(user_id))
 
-# Mail config (update with your SMTP credentials)
-app.config['MAIL_SERVER'] = 'mail.privateemail.com'
-app.config['MAIL_PORT'] = 587
-app.config['MAIL_USE_TLS'] = True
-app.config['MAIL_USERNAME'] = 'support@podscript.cc'  # <-- set your email
-app.config['MAIL_PASSWORD'] = 'pleaseFix@podscript.cc'         # <-- set your password
-app.config['MAIL_DEFAULT_SENDER'] = 'support@podscript.cc'
 
-mail = Mail(app)
 serializer = URLSafeTimedSerializer(app.secret_key or 'dev-secret-key')
+
+
+# Resend email sending function
+resend.api_key = os.environ.get("RESEND_API_KEY")
+def send_email(to_email, subject, html_content):
+    params = {
+        "from": os.environ.get("support@podscript.cc", "Najil <support@podscript.cc>"),
+        "to": [to_email],
+        "subject": subject,
+        "html": html_content,
+    }
+    try:
+        response = resend.Emails.send(params)
+        print("Resend response:", response)
+        return True
+    except Exception as e:
+        print("Resend error:", e)
+        return False
 
 # Local fallback for progress tracking if Redis is not available
 USE_LOCAL_PROGRESS = False
@@ -421,6 +431,7 @@ def get_result(task_id):
     print("Debug - Task not found")
     return render_template("index.html", error="Task not found or not complete")
 
+
 @app.route('/forgot-password', methods=['GET', 'POST'])
 def forgot_password():
     if request.method == 'POST':
@@ -429,10 +440,12 @@ def forgot_password():
         if user:
             token = serializer.dumps(email, salt='password-reset-salt')
             reset_url = url_for('reset_password', token=token, _external=True)
-            msg = Message('Password Reset Request', recipients=[email])
-            msg.body = f'Click the link to reset your password: {reset_url}'
-            mail.send(msg)
-            flash('Password reset email sent!')
+            subject = 'Password Reset Request'
+            content = f'Click the link to reset your password: <a href="{reset_url}">{reset_url}</a>'
+            if send_email(email, subject, content):
+                flash('Password reset email sent!')
+            else:
+                flash('Failed to send password reset email. Please try again later.')
         else:
             flash('No account with that email.')
         return redirect(url_for('forgot_password'))

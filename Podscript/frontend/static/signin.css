@@ -4,29 +4,29 @@ html, body, *, *:before, *:after {
 }
 
 body {
-    background: #18181b;
+    background: hsl(240, 7%, 10%);
     font-family: "Inter", Helvetica, sans-serif;
     margin: 0;
     padding: 0;
-    color: #fff;
+    color: hsl(0, 0%, 100%);
 }
 
 .auth-container {
-    background: #18181b;
+    background: hsl(240, 7%, 10%);
     max-width: 500px;
     margin: 48px auto 0 auto;
     padding: 36px 40px 32px 40px;
     border-radius: 18px;
-    box-shadow: 0 2px 24px 0 #000a;
+    box-shadow: 0 2px 24px 0 hsla(0, 0%, 0%, 0.67);
     display: flex;
     flex-direction: column;
     align-items: center;
-    border: 2px solid #444;
+    border: 2px solid hsl(0, 0%, 27%);
 }
 
 .auth-container h1 {
     margin-bottom: 0.7rem;
-    color: #fff;
+    color: hsl(0, 0%, 100%);
     font-weight: 700;
     font-size: 2.1rem;
 }
@@ -38,8 +38,8 @@ body {
 .google-btn, .apple-btn {
     width: 100%;
     padding: 0.85rem 0;
-    background: #232329;
-    color: #fff;
+    background: hsl(240, 8%, 16%);
+    color: hsl(0, 0%, 100%);
     border: none;
     border-radius: 10px;
     font-size: 1.08rem;
@@ -50,12 +50,12 @@ body {
     justify-content: center;
     gap: 0.7rem;
     cursor: pointer;
-    border: 1.5px solid #39394a;
+    border: 1.5px solid hsl(240, 13%, 26%);
     transition: background 0.2s, border 0.2s;
 }
 .google-btn:hover, .apple-btn:hover {
-    background: #18181b;
-    border: 1.5px solid #4f8cff;
+    background: hsl(240, 7%, 10%);
+    border: 1.5px solid hsl(221, 100%, 66%);
 }
 
 .google-btn img {
@@ -71,7 +71,7 @@ body {
 .divider {
     width: 100%;
     text-align: center;
-    color: #aaa;
+    color: hsl(0, 0%, 67%);
     margin: 1.1rem 0 1.1rem 0;
     position: relative;
     font-size: 1.05rem;
@@ -82,7 +82,7 @@ body {
     top: 50%;
     width: 40%;
     height: 1px;
-    background: #39394a;
+    background: hsl(240, 13%, 26%);
 }
 .divider:before {
     left: 0;
@@ -98,7 +98,7 @@ body {
 .form-group label {
     display: block;
     margin-bottom: 0.4rem;
-    color: #fff;
+    color: hsl(0, 0%, 100%);
     font-size: 1rem;
     font-weight: 500;
 }
@@ -107,25 +107,25 @@ body {
     margin: 0 auto;    /* centers the input */
     display: block;    /* required for margin auto */
     padding: 12px;
-    border: 1.5px solid #39394a;
+    border: 1.5px solid hsl(240, 13%, 26%);
     border-radius: 8px;
     font-size: 1rem;
-    background: #232329;
-    color: #fff;
+    background: hsl(240, 8%, 16%);
+    color: hsl(0, 0%, 100%);
     transition: border 0.2s, background 0.2s;
     align-items: center;
 }
 .form-group input:focus {
-    border: 1.5px solid #4f8cff;
+    border: 1.5px solid hsl(221, 100%, 66%);
     outline: none;
-    background: #18181b;
+    background: hsl(240, 7%, 10%);
 }
 
 button[type="submit"] {
     width: 100%;
     padding: 0.9rem 0;
-    background: #a259ff;
-    color: #fff;
+    background: hsl(265, 97%, 60%);
+    color: hsl(0, 0%, 100%);
     border: none;
     border-radius: 10px;
     font-size: 1.13rem;
@@ -134,36 +134,36 @@ button[type="submit"] {
     margin-top: 0.5rem;
     margin-bottom: 0.7rem;
     transition: background 0.2s;
-    box-shadow: 0 2px 8px rgba(162,89,255,0.08);
+    box-shadow: 0 2px 8px hsla(266, 89%, 67%, 0.08);
 }
 button[type="submit"]:hover {
-    background: #7c3aed;
+    background: hsl(260, 81%, 58%);
 }
 
 .signup-link, .forgot-link {
     width: 100%;
     text-align: center;
     margin-top: 0.7rem;
-    color: #aaa;
+    color: hsl(0, 0%, 67%);
     font-size: 1.01rem;
 }
 .signup-link a, .forgot-link a {
-    color: #fff;
+    color: hsl(0, 0%, 100%);
     text-decoration: underline;
     font-weight: 500;
     transition: color 0.2s;
 }
 .signup-link a:hover, .forgot-link a:hover {
-    color: #a259ff;
+    color: hsl(265, 97%, 60%);
 }
 
 .flashes {
     margin-top: 1rem;
     padding: 0.7rem 1rem;
-    background: #2a2a36;
-    border: 1.5px solid #a259ff;
+    background: hsl(245, 15%, 18%);
+    border: 1.5px solid hsl(265, 97%, 60%);
     border-radius: 8px;
-    color: #fff;
+    color: hsl(0, 0%, 100%);
     list-style: none;
     width: 100%;
     font-size: 0.98rem;
@@ -182,22 +182,22 @@ button[type="submit"]:hover {
 /* Terms and footer */
 .terms {
     margin-top: 2.2rem;
-    color: #aaa;
+    color: hsl(0, 0%, 67%);
     font-size: 0.98rem;
     text-align: center;
 }
 .terms a {
-    color: #a259ff;
+    color: hsl(265, 97%, 60%);
     text-decoration: underline;
     font-weight: 500;
 }
 .terms a:hover {
-    color: #fff;
+    color: hsl(0, 0%, 100%);
 }
 
 .footer {
     margin-top: 1.5rem;
-    color: #555;
+    color: hsl(0, 0%, 33%);
     font-size: 0.93rem;
     text-align: center;
 }

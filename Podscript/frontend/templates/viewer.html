@@ -101,6 +101,57 @@
     body.light-mode .icon-btn svg {
       stroke: #222;
     }
+
+    /* Container for layout consistency */
+    .container {
+      display: flex;
+      align-items: flex-start;
+      padding: 0 16px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* Sidebar styles */
+    .sidebar {
+      background: hsl(0, 0%, 10%);
+      color: hsl(0, 0%, 100%);
+      padding: 16px;
+      border-radius: 8px;
+      width: 250px;
+      margin-right: 16px;
+      position: relative;
+    }
+    .sidebar h2 {
+      margin-top: 0;
+      font-size: 1.3em;
+    }
+    .sidebar ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .sidebar li {
+      margin: 8px 0;
+    }
+    .sidebar-resize-handle {
+      width: 5px;
+      background: hsl(0, 0%, 50%);
+      cursor: ew-resize;
+      position: absolute;
+      top: 0;
+      right: -2.5px;
+      height: 100%;
+    }
+    .sidebar-resize-handle:hover {
+      background: hsl(0, 0%, 70%);
+    }
+
+    /* Main content styles */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
   </style>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -122,44 +173,58 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <!-- Quill Editor CSS -->
+  <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
 </head>
 <body>
-  <div style="display: flex; align-items: center; gap: 4px; margin-bottom: 16px; justify-content: flex-start;">
-    <!-- Back Icon -->
-    <button title="Back" onclick="window.location.href='/'" class="icon-btn">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-      </svg>
-    </button>
-    <!-- PDF Download Icon -->
-    <span class="pdf-btn-wrapper">
-      <button title="Download as PDF" id="download-pdf" class="icon-btn" style ="display: none;">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
-        </svg>
-      </button>
-      <span id="pdf-loading-spinner"></span>
-    </span>
-    <!-- Copy Icon -->
-    <button title="Copy Passage" id="copy-btn" class="icon-btn">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" />
-      </svg>
-    </button>
-    <!-- Dark Mode Icon -->
-    <button title="Toggle Dark Mode" id="toggle-theme-btn" class="icon-btn">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
-      </svg>
-    </button>
-  </div>
-  <div style="display: flex; align-items: flex-start;">
-    <div class="ebook-container" style="flex: 1;" id="passage-content">
-      {{ content|safe }}
-      <div id="svg-container" style="margin-top: 32px;"></div>
-    </div>
+  <div class="container">
+    <aside class="sidebar">
+      <h2 style="margin-top:0; color:hsl(0,0%,100%); font-size:1.3em;">Your eBooks</h2>
+      <ul class="ebook-list">
+        <li>eBook Title 1</li>
+        <li>eBook Title 2</li>
+        <li>eBook Title 3</li>
+      </ul>
+      <div class="sidebar-resize-handle"></div>
+    </aside>
+    <main class="main-content">
+      <div style="display: flex; align-items: center; gap: 4px; margin-bottom: 16px; justify-content: flex-start;">
+        <!-- Back Icon -->
+        <button title="Back" onclick="window.location.href='/'" class="icon-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+          </svg>
+        </button>
+        <!-- PDF Download Icon -->
+        <span class="pdf-btn-wrapper">
+          <button title="Download as PDF" id="download-pdf" class="icon-btn" style ="display: none;">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+          </button>
+          <span id="pdf-loading-spinner"></span>
+        </span>
+        <!-- Copy Icon -->
+        <button title="Copy Passage" id="copy-btn" class="icon-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" />
+          </svg>
+        </button>
+        <!-- Dark Mode Icon -->
+        <button title="Toggle Dark Mode" id="toggle-theme-btn" class="icon-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
+          </svg>
+        </button>
+      </div>
+      <!-- Quill Editor Container -->
+      <div id="quill-toolbar"></div>
+      <div id="quill-editor" style="height: 400px; background: #fff; color: #222; border-radius: 8px; margin-bottom: 24px;"></div>
+    </main>
   </div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- Quill JS -->
+  <script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
   <script>
     // Animate ebook-container reveal
     window.addEventListener('DOMContentLoaded', function() {
@@ -212,6 +277,31 @@
         width: 555 // fit to A4 width (595pt - 2*20pt margin)
       });
     });
+    // Initialize Quill editor with toolbar
+    var quill = new Quill('#quill-editor', {
+      modules: {
+        toolbar: [
+          [{ 'font': [] }, { 'size': [] }],
+          ['bold', 'italic', 'underline', 'strike'],
+          [{ 'color': [] }, { 'background': [] }],
+          [{ 'script': 'sub'}, { 'script': 'super' }],
+          ['blockquote', 'code-block'],
+          [{ 'header': 1 }, { 'header': 2 }],
+          [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+          [{ 'indent': '-1'}, { 'indent': '+1' }],
+          [{ 'direction': 'rtl' }],
+          [{ 'align': [] }],
+          ['link', 'image', 'video', 'formula'],
+          ['clean']
+        ]
+      },
+      placeholder: 'Edit your passage here...',
+      theme: 'snow'
+    });
+    // Set initial content from server-rendered passage
+    quill.root.innerHTML = document.getElementById('passage-content').innerHTML;
+    // Optionally, hide the old passage content
+    document.getElementById('passage-content').style.display = 'none';
   </script>
 </body>
 </html>

@@ -1,9 +1,82 @@
+/* ------------------------------
+   LAYOUT & SIDEBAR (INDEX PAGE)
+------------------------------ */
+.container {
+  display: flex;
+  min-height: 100vh;
+  background: hsl(240, 7%, 10%);
+  position: relative;
+}
+.sidebar {
+  width: 260px;
+  min-width: 160px;
+  max-width: 400px;
+  background: hsl(240, 9%, 8%);
+  color: hsl(0, 0%, 100%);
+  padding: 32px 18px;
+  border-right: none;
+  overflow: auto;
+  box-sizing: border-box;
+  position: relative;
+}
+.sidebar-resize-handle {
+  width: 6px;
+  cursor: ew-resize;
+  background: hsl(0, 0%, 5%);
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  border-radius: 3px;
+  transition: background 0.2s;
+}
+.sidebar-resize-handle:hover {
+  background: hsl(0, 0%, 10%);
+}
+.ebook-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.ebook-list li {
+  padding: 10px 0;
+  border-bottom: 1px solid hsl(240, 13%, 26%);
+  color: hsl(0, 0%, 80%);
+}
+.main-content {
+  flex: 1;
+  padding: 40px 32px;
+}
+
+@media (max-width: 900px) {
+  .container {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    border-right: none;
+    border-bottom: 1.5px solid hsl(240, 13%, 26%);
+  }
+  .sidebar-resize-handle {
+    display: none;
+  }
+  .main-content {
+    padding: 24px 8px;
+  }
+}
+
 /* Thicker outline for input and textarea on focus */
 
 body {
     font-family: "Inter", Helvetica, sans-serif;
     text-align: center;
-    padding: 20px;
+    margin: 0;
+    padding: 0;
+    background: hsl(240, 7%, 10%);
+    color: hsl(0, 0%, 95%);
 }
 
 /* h1 color is now controlled by theme classes */
@@ -12,52 +85,61 @@ body {
 /* ------------------------------
    FILE UPLOAD + INPUT ELEMENTS
 ------------------------------ */
-
-input[for="audio_file"]{
-    color: black;
-}
-
 label {
-    color: whitesmoke;
+    color: hsl(0, 0%, 95%);
     display: block;
     margin-top: 10px;
     margin-bottom: 5px;
 }
 
 label[for="audio_file"] {
-    color: rgb(0, 0, 0);
+    color: hsl(0, 0%, 95%);
 }
 
-input[type="file"]{
-    padding: 8px;
-    width: 60%;
-    max-width: 400px;
+input[type="file"] {
+    display: none;
+}
+
+.custom-upload-btn {
+    display: inline-block;
+    padding: 10px 24px;
+    background: hsl(240, 13%, 26%);
+    color: hsl(0, 0%, 100%);
+    border: none;
     border-radius: 6px;
-    border: 1px solid #666;
-    margin-bottom: 15px;
-    color: #000000;
-    font-family: "Inter", Helvetica, sans-serif;
+    cursor: pointer;
+    font-size: 1em;
+    margin-bottom: 10px;
+    transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+    box-shadow: 0 2px 8px hsl(240, 13%, 16%, 0.08);
 }
 
+.custom-upload-btn:hover, .custom-upload-btn:focus {
+    background: hsl(240, 13%, 36%);
+    box-shadow: 0 4px 16px hsl(240, 13%, 16%, 0.16);
+    transform: translateY(-2px) scale(1.03);
+}
 
 /* ------------------------------
    YOUTUBE LINK SECTION
 ------------------------------ */
 
 label[for="youtube_url"] {
-    color: rgb(0, 0, 0);
+    color: hsl(0, 0%, 95%);
 }
 
-input[type="url"]{
+input[type="url"] {
     padding: 8px;
     width: 60%;
     max-width: 400px;
     outline: 20px;
     border-radius: 6px;
-    border: 1px solid #666;
+    border: 1px solid hsl(0, 0%, 40%);
     margin-bottom: 15px;
-    color: #000000;
+    color: hsl(0, 0%, 95%);
     font-family: "Inter", Helvetica, sans-serif;
+    background: hsl(0, 0%, 10%);
+
 }
 
 
@@ -66,7 +148,7 @@ input[type="url"]{
 ------------------------------ */
 
 label[for="instructions"] {
-    color: rgb(0, 0, 0);
+    color: hsl(0, 0%, 95%);
 }
 
 textarea {
@@ -74,14 +156,16 @@ textarea {
     width: 60%;
     max-width: 400px;
     border-radius: 6px;
-    border: 1.5px solid #86868b;
+    border: 1.5px solid hsl(240, 6%, 54%);
     margin-bottom: 15px;
-    color: #494949;
+    color: hsl(0, 0%, 95%);
     font-family: "Inter", Helvetica, sans-serif;
+    background: hsl(0, 0%, 10%);
+
 }
 
 input:focus, textarea:focus {
-    outline: 2px solid #000000;
+    outline: 2px solid hsl(0, 0%, 0%);
 }
 
 /* ------------------------------
@@ -89,9 +173,9 @@ input:focus, textarea:focus {
 ------------------------------ */
 
 button[type="submit"] {
-    color: rgb(0, 0, 0);
-    background-color: transparent;
-    border: 1px solid rgb(0, 0, 0);
+    color: hsl(0, 0%, 10%);
+    background-color: solid hsl(0, 0%, 10%);
+    border: 1px solid hsl(0, 0%, 0%);
     border-radius: 6px;
     padding: 8px 16px;
     cursor: pointer;
@@ -100,7 +184,7 @@ button[type="submit"] {
 }
 
 button[type="submit"]:hover {
-    background-color: rgba(255, 255, 255, 0.1);
+    background: linear-gradient(0deg, hsl(0,0%,0%), hsl(0,0%,10%));
 }
 
 
@@ -114,10 +198,10 @@ button[type="submit"]:hover {
     position: relative;
 }
 
-.clear-file {
+ .clear-file {
     background: none;
     border: none;
-    color: rgb(0, 0, 0);
+    color: hsl(0, 0%, 0%);
     font-size: 18px;
     margin-left: 5px;
     cursor: pointer;
@@ -152,15 +236,15 @@ button[type="submit"]:hover {
     transform: none;
 }
 
-.progress-bar-wrapper {
-    background: #333;
+ .progress-bar-wrapper {
+    background: hsl(0, 0%, 20%);
     border-radius: 8px;
     padding: 20px;
     margin: 20px 0;
 }
 
 .progress-bar {
-    background: #555;
+    background: hsl(0, 0%, 33%);
     height: 20px;
     border-radius: 10px;
     overflow: hidden;
@@ -168,14 +252,14 @@ button[type="submit"]:hover {
 }
 
 .progress-fill {
-    background: whitesmoke;
+    background: hsl(0, 0%, 96%);
     height: 100%;
     width: 0%;
     transition: width 0.3s ease;
 }
 
-.progress-text {
-    color: whitesmoke;
+ .progress-text {
+    color: hsl(0, 0%, 96%);
     font-size: 14px;
     line-height: 1.4;
 }
@@ -206,14 +290,14 @@ button[type="submit"]:hover {
 }
 
 body.dark-mode, .ebook-container.dark-mode, .ebook-container.dark-mode * {
-    background: #000 !important;
-    color: #fff !important;
-    border-color: #222 !important;
+    background: hsl(0, 0%, 0%) !important;
+    color: hsl(0, 0%, 100%) !important;
+    border-color: hsl(0, 0%, 13%) !important;
 }
 body.light-mode, .ebook-container.light-mode, .ebook-container.light-mode * {
-    background: #fff !important;
-    color: #000 !important;
-    border-color: #ccc !important;
+    background: hsl(0, 0%, 100%) !important;
+    color: hsl(0, 0%, 0%) !important;
+    border-color: hsl(0, 0%, 80%) !important;
 }
 
 .ebook-container h1,
@@ -262,12 +346,12 @@ body.light-mode, .ebook-container.light-mode, .ebook-container.light-mode * {
 }
 
 body.dark-mode pre, body.dark-mode code {
-    background: #222;
-    color: #eee;
+    background: hsl(0, 0%, 13%);
+    color: hsl(0, 0%, 93%);
 }
 body.light-mode pre, body.light-mode code {
-    background: #f4f4f4;
-    color: #222;
+    background: hsl(0, 0%, 96%);
+    color: hsl(0, 0%, 13%);
 }
 
 .ebook-container em,
