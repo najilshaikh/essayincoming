@@ -1,4 +1,3 @@
-
 # Place this after app and db are initialized
 # ...existing code...
 # Add this route after app and db are set up
@@ -11,7 +10,7 @@ print("FILES IN APP DIRECTORY:", os.listdir(os.path.dirname(__file__)))
 print("PYTHON SEARCH PATH:", sys.path)
 print("=== END DEBUG ===")
 
-from frontend.models import db, User as BaseUser
+from .models import db, User as BaseUser
 print("✅ Successfully imported models.py and loaded db, User.")
 from dotenv import load_dotenv
 from pathlib import Path
@@ -89,7 +88,11 @@ if db_url:
     app.config['SQLALCHEMY_DATABASE_URI'] = db_url
     print(f"✅ Using PostgreSQL: {db_url}")
 else:
-    raise Exception("❌ DATABASE_URL is missing. PostgreSQL is required for production. Please set the DATABASE_URL environment variable.")
+    # Use SQLite for local development if DATABASE_URL is not set
+    sqlite_path = os.path.join(os.path.dirname(__file__), '..', 'local.db')
+    sqlite_uri = f"sqlite:///{os.path.abspath(sqlite_path)}"
+    app.config['SQLALCHEMY_DATABASE_URI'] = sqlite_uri
+    print(f"✅ Using SQLite for local development: {sqlite_uri}")
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db.init_app(app)

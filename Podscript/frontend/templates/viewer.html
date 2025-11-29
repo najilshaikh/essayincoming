@@ -104,11 +104,11 @@
 
     /* Container for layout consistency */
     .container {
-      display: flex;
+      /*display: flex;
       align-items: flex-start;
       padding: 0 16px;
       max-width: 1200px;
-      margin: 0 auto;
+      margin: 0 auto;*/
     }
 
     /* Sidebar styles */
@@ -218,8 +218,11 @@
         </button>
       </div>
       <!-- Quill Editor Container -->
-      <div id="quill-toolbar"></div>
-      <div id="quill-editor" style="height: 400px; background: #fff; color: #222; border-radius: 8px; margin-bottom: 24px;"></div>
+      <div id="passage-content" style="display:none;">{{ content|safe }}</div>
+      <div class="toolbar-and-editor" style="border-radius: 10px;">
+        <div id="quill-toolbar"></div>
+        <div id="quill-editor" style="height: auto; background: #fff; color: #222; border-radius: 8px; margin-bottom: 24px;"></div>
+      </div>
     </main>
   </div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>

@@ -2,51 +2,51 @@
    LAYOUT & SIDEBAR (INDEX PAGE)
 ------------------------------ */
 .container {
-  display: flex;
-  min-height: 100vh;
-  background: hsl(240, 7%, 10%);
-  position: relative;
+    display: flex;
+    min-height: 100vh;
+    background: hsl(240, 7%, 10%);
+    position: relative;
 }
 .sidebar {
-  width: 260px;
-  min-width: 160px;
-  max-width: 400px;
-  background: hsl(240, 9%, 8%);
-  color: hsl(0, 0%, 100%);
-  padding: 32px 18px;
-  border-right: none;
-  overflow: auto;
-  box-sizing: border-box;
-  position: relative;
+    width: 260px;
+    min-width: 160px;
+    max-width: 400px;
+    background: hsl(240, 9%, 8%);
+    color: hsl(0, 0%, 100%);
+    padding: 32px 18px;
+    border-right: none;
+    overflow: auto;
+    box-sizing: border-box;
+    position: relative;
 }
 .sidebar-resize-handle {
-  width: 6px;
-  cursor: ew-resize;
-  background: hsl(0, 0%, 5%);
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 2;
-  border-radius: 3px;
-  transition: background 0.2s;
+    width: 6px;
+    cursor: ew-resize;
+    background: hsl(0, 0%, 5%);
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    border-radius: 3px;
+    transition: background 0.2s;
 }
 .sidebar-resize-handle:hover {
-  background: hsl(0, 0%, 10%);
+    background: hsl(0, 0%, 10%);
 }
 .ebook-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
+    list-style: none;
+    padding: 0;
+    margin: 0;
 }
 .ebook-list li {
-  padding: 10px 0;
-  border-bottom: 1px solid hsl(240, 13%, 26%);
-  color: hsl(0, 0%, 80%);
+    padding: 10px 0;
+    border-bottom: 1px solid hsl(240, 13%, 26%);
+    color: hsl(0, 0%, 80%);
 }
 .main-content {
-  flex: 1;
-  padding: 40px 32px;
+    flex: 1;
+    padding: 40px 32px;
 }
 
 @media (max-width: 900px) {
@@ -120,9 +120,8 @@ input[type="file"] {
     transform: translateY(-2px) scale(1.03);
 }
 
-/* ------------------------------
+ ------------------------------
    YOUTUBE LINK SECTION
------------------------------- */
 
 label[for="youtube_url"] {
     color: hsl(0, 0%, 95%);
@@ -165,8 +164,8 @@ textarea {
 }
 
 input:focus, textarea:focus {
-    outline: 2px solid hsl(0, 0%, 0%);
-}
+
+
 
 /* ------------------------------
    GENERATE BUTTON
@@ -186,7 +185,6 @@ button[type="submit"] {
 button[type="submit"]:hover {
     background: linear-gradient(0deg, hsl(0,0%,0%), hsl(0,0%,10%));
 }
-
 
 /* ------------------------------
    CLEAR FILE BUTTON
@@ -275,6 +273,50 @@ button[type="submit"]:hover {
 /* ------------------------------
    DOWNLOAD / VIEWER STYLES
 ------------------------------ */
+
+/* --- Quill Editor Customization --- */
+.ql-toolbar {
+    background: hsl(240, 9%, 8%) !important;
+    border: 1.5px solid hsl(240, 13%, 26%) !important;
+    color: hsl(0, 0%, 95%) !important;
+    border-radius: 8px 8px 0 0 !important;
+}
+.ql-container {
+    background: hsl(240, 7%, 10%) !important;
+    color: hsl(0, 0%, 95%) !important;
+    border: 1.5px solid hsl(240, 13%, 26%) !important;
+    border-top: none !important;
+    border-radius: 0 0 8px 8px !important;
+    min-height: 400px !important;
+    font-size: 1.2em !important;
+}
+.ql-editor {
+    background: transparent !important;
+    color: hsl(0, 0%, 95%) !important;
+    min-height: 350px !important;
+    font-size: 1.2em !important;
+    font-family: "Inter", Helvetica, Arial, sans-serif !important;
+}
+.ql-toolbar button,
+.ql-toolbar .ql-picker {
+    color: hsl(0, 0%, 95%) !important;
+    fill: hsl(0, 0%, 95%) !important;
+}
+.ql-toolbar .ql-picker-options {
+    background: hsl(240, 9%, 8%) !important;
+    color: hsl(0, 0%, 95%) !important;
+}
+.ql-toolbar .ql-picker-label {
+    color: hsl(0, 0%, 95%) !important;
+}
+.ql-toolbar .ql-stroke {
+    stroke: hsl(0, 0%, 95%) !important;
+}
+.ql-toolbar .ql-fill {
+    fill: hsl(0, 0%, 95%) !important;
+}
+    /*outline: 2px solid hsl(0, 0%, 0%);
+}*/
 
 .ebook-container {
     text-align: left;
