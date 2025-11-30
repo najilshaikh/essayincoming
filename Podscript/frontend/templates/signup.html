@@ -19,9 +19,9 @@
             {% endfor %}
           {% endif %}
         {% endwith %}
-        <button class="google-btn"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" style="width:22px;vertical-align:middle;">Continue with Google</button>
-        <div class="divider">OR</div>
-        <form method="post" action="/signup">
+        <!--button class="google-btn"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" style="width:22px;vertical-align:middle;">Continue with Google</button>
+        <div class="divider">OR</div-->
+        <form class="form-group" method="post" action="/signup">
             <div class="names" style="display:flex; gap:0.7rem; flex-wrap:wrap;">
                 <div style="flex:1;">
                     <label for="first_name">First name</label>
@@ -39,7 +39,7 @@
             <button class="signup-btn" type="submit">Create an account</button>
         </form>
         <div class="signin-link">Already have an account? <a href="/login">Sign in</a></div>
-        <div class="terms">By creating or entering an account, you agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</div>
+        <!--div class="terms">By creating or entering an account, you agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</div-->
     </div>
 </body>
 </html>

@@ -221,11 +221,15 @@ nav a:hover {
   .features {
     flex-direction: column;
     gap: 24px;
+    margin:48px 16px 36px 16px;
+
   }
   .hero-demo {
     flex-direction: column;
     gap: 18px;
     padding: 24px 8px 18px 8px;
+    margin:48px 16px 36px 16px;
+
   }
   header {
     flex-direction: column;

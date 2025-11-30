@@ -15,8 +15,6 @@ print("✅ Successfully imported models.py and loaded db, User.")
 from dotenv import load_dotenv
 from pathlib import Path
 
-
-
 import base64
 cookie_env_var = "COOKIE_ENV"
 vscode_root = Path(__file__).parent.parent  # This points to the vscode workspace root
@@ -125,7 +123,7 @@ serializer = URLSafeTimedSerializer(app.secret_key or 'dev-secret-key')
 resend.api_key = os.environ.get("RESEND_API_KEY")
 def send_email(to_email, subject, html_content):
     params = {
-        "from": os.environ.get("support@podscript.cc", "Najil <support@podscript.cc>"),
+        "from": os.environ.get("support@podscript.cc", "Podscript <support@podscript.cc>"),
         "to": [to_email],
         "subject": subject,
         "html": html_content,
