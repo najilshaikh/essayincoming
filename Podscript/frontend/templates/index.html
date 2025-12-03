@@ -1,576 +1,633 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-E1Q5014DLE"></script>
-    <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-
-    gtag('config', 'G-E1Q5014DLE');
-    </script>
-        <style>
-            #progress-container {
-                opacity: 0;
-                transform: translateY(30px);
-                transition: opacity 0.7s cubic-bezier(.4,0,.2,1), transform 0.7s cubic-bezier(.4,0,.2,1);
-            }
-            #progress-container.animated-in {
-                opacity: 1;
-                transform: none;
-            }
-        </style>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Podscript</title>
-    <!-- Inter font from Google Fonts -->
+
+    <!-- Inter font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
 
-        <!-- Your main CSS file -->
-        <link rel="stylesheet" href="../static/styles.css">
-        <style>
-            body {
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="../static/styles.css">
+
+    <!-- Quill Editor CSS & JS -->
+    <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
+    <script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-E1Q5014DLE"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-E1Q5014DLE');
+    </script>
+
+    <style>
+        body {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.7s cubic-bezier(.4,0,.2,1),
+                        transform 0.7s cubic-bezier(.4,0,.2,1);
+            font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        body.animated-in {
+            opacity: 1;
+            transform: none;
+        }
+        #upload-form {
+            animation: fadeInUp 0.8s cubic-bezier(.4,0,.2,1);
+        }
+        @keyframes fadeInUp {
+            from {
                 opacity: 0;
-                transform: translateY(30px);
-                transition: opacity 0.7s cubic-bezier(.4,0,.2,1), transform 0.7s cubic-bezier(.4,0,.2,1);
+                transform: translateY(40px);
             }
-            body.animated-in {
+            to {
                 opacity: 1;
                 transform: none;
             }
-            .progress-bar {
-                transition: box-shadow 0.3s;
+        }
+        #submit-btn {
+            transition: background 0.2s, color 0.2s, transform 0.1s;
+        }
+        #submit-btn:active {
+            transform: scale(0.97);
+        }
+        #submit-btn:focus {
+            outline: 2px solid #a0c4ff;
+        }
+        .clear-file {
+            transition: background 0.2s, color 0.2s;
+        }
+        .clear-file:active {
+            background: #eee;
+        }
+        .custom-upload-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            margin-top: 8px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1em;
+            text-align: center;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        .custom-upload-btn:hover {
+            background-color: #0056b3;
+        }
+        .custom-upload-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Basic layout */
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 260px;
+            background: #18181b;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+        .main-content {
+            flex: 1;
+            padding: 24px;
+            box-sizing: border-box;
+            background: #111827;
+            color: #f9fafb;
+        }
+        .ebook-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .ebook-list li {
+            padding: 8px 10px;
+            margin-bottom: 4px;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #27272f;
+            color: #e5e7eb;
+            font-size: 0.95rem;
+        }
+        .ebook-list li:hover {
+            background: #374151;
+        }
+        .sidebar-resize-handle {
+            width: 4px;
+            cursor: ew-resize;
+            background: #111827;
+            position: absolute;
+            top: 0;
+            right: -2px;
+            bottom: 0;
+        }
+        .sidebar {
+            position: relative;
+        }
+
+        /* Progress bar */
+        #progress-container {
+            margin: 20px auto;
+            max-width: 480px;
+            text-align: center;
+            display: none;
+            opacity: 1;
+            transform: translateY(30px);
+            transition: opacity 0.7s cubic-bezier(.4,0,.2,1),
+                        transform 0.7s cubic-bezier(.4,0,.2,1);
+        }
+        #progress-container.animated-in {
+            opacity: 1;
+            transform: none;
+        }
+        .progress-bar-wrapper {
+            background: #1f2937;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 20px 0;
+        }
+        .progress-bar {
+            background: #374151;
+            height: 18px;
+            border-radius: 9px;
+            overflow: hidden;
+            margin-bottom: 10px;
+            transition: box-shadow 0.3s;
+        }
+        .progress-bar:hover,
+        .progress-bar:focus-within {
+            box-shadow: 0 0 8px #a0c4ff;
+        }
+        .progress-fill {
+            background: #e5e7eb;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .progress-text {
+            color: #e5e7eb;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+        }
+    </style>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Animate body
+        setTimeout(() => document.body.classList.add('animated-in'), 30);
+
+        // ----- Element references -----
+        const form           = document.getElementById('upload-form');
+        const submitBtn      = document.getElementById('submit-btn');
+        const audioInput     = document.getElementById('audio_file');
+        const youtubeInput   = document.getElementById('youtube_url');
+        const clearAudioBtn  = document.getElementById('clear-audio');
+        const instructionsEl = document.getElementById('instructions');
+        const placeholderEl  = document.getElementById('animated-placeholder');
+        const errorMsg       = document.getElementById('error-message');
+        const progressContainer  = document.getElementById('progress-container');
+        const progressFill       = document.getElementById('progress-fill');
+        const progressPercentage = document.getElementById('progress-percentage');
+        const progressStatus     = document.getElementById('progress-status');
+
+        const uploadOptions = document.getElementById('upload-options');
+        const ebookEditor   = document.getElementById('ebook-editor');
+
+        // ----- Quill setup -----
+        let quill = new Quill('#quill-editor', {
+            modules: {
+                toolbar: [
+                    [{ 'font': [] }, { 'size': [] }],
+                    ['bold', 'italic', 'underline', 'strike'],
+                    [{ 'color': [] }, { 'background': [] }],
+                    [{ 'script': 'sub'}, { 'script': 'super' }],
+                    ['blockquote', 'code-block'],
+                    [{ 'header': 1 }, { 'header': 2 }],
+                    [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                    [{ 'indent': '-1'}, { 'indent': '+1' }],
+                    [{ 'direction': 'rtl' }],
+                    [{ 'align': [] }],
+                    ['link', 'image', 'video', 'formula'],
+                    ['clean']
+                ]
+            },
+            placeholder: 'Edit your eBook here...',
+            theme: 'snow'
+        });
+
+        let currentEbookId = null;
+
+        // ----- Sidebar: fetch & select ebooks -----
+        function fetchEbooks() {
+            fetch('/ebooks')
+                .then(res => res.json())
+                .then(ebooks => {
+                    const list = document.querySelector('.ebook-list');
+                    list.innerHTML = '';
+                    ebooks.forEach(ebook => {
+                        const li = document.createElement('li');
+                        li.textContent = ebook.title;
+                        li.dataset.id = ebook.id;
+                        li.onclick = () => selectEbook(ebook.id);
+                        list.appendChild(li);
+                    });
+                })
+                .catch(() => {
+                    // Optional: ignore errors if /ebooks not yet implemented
+                });
+        }
+
+        function selectEbook(id) {
+            fetch(`/ebooks/${id}`)
+                .then(res => res.json())
+                .then(ebook => {
+                    uploadOptions.style.display = 'none';
+                    ebookEditor.style.display = '';
+                    quill.root.innerHTML = ebook.content;
+                    currentEbookId = id;
+                });
+        }
+
+        function showUploadOptions() {
+            uploadOptions.style.display = '';
+            ebookEditor.style.display = 'none';
+            currentEbookId = null;
+        }
+
+        function saveEbookToDB(title, content) {
+            fetch('/ebooks', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ title, content })
+            })
+            .then(res => res.json())
+            .then(() => fetchEbooks());
+        }
+
+        // Save button
+        const saveBtn = document.getElementById('save-ebook');
+        if (saveBtn) {
+            saveBtn.addEventListener('click', () => {
+                if (!currentEbookId) return;
+                const content = quill.root.innerHTML;
+                fetch(`/ebooks/${currentEbookId}`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ content })
+                });
+            });
+        }
+
+        // Initial state
+        fetchEbooks();
+        showUploadOptions();
+
+        // Add button logic to toggle views
+        const addEbookBtn = document.getElementById('add-ebook-btn');
+        if (addEbookBtn) {
+            addEbookBtn.addEventListener('click', function() {
+                showUploadOptions();
+            });
+        }
+
+        // ----- Animated placeholder for instructions -----
+        const placeholderTexts = [
+            "Simplify into paragraphs and headings",
+            "Summarize main points only",
+            "Make it a chaptered eBook",
+            "Transcribe as a Q&A format",
+            "Highlight action items"
+        ];
+        let placeholderIndex = 0;
+        let animating = false;
+
+        function showPlaceholder(text, animateOut = false) {
+            if (!placeholderEl) return;
+            if (animateOut) {
+                placeholderEl.style.opacity = '0';
+                placeholderEl.style.filter = 'blur(4px)';
+                placeholderEl.style.transform = 'translateY(-5px)';
+                setTimeout(() => {
+                    placeholderEl.textContent = text;
+                    placeholderEl.style.transition = 'none';
+                    placeholderEl.style.opacity = '0';
+                    placeholderEl.style.filter = 'blur(4px)';
+                    placeholderEl.style.transform = 'translateY(18px)';
+                    void placeholderEl.offsetWidth; // reflow
+                    placeholderEl.style.transition = 'opacity 0.4s, filter 0.4s, transform 0.4s';
+                    placeholderEl.style.opacity = '1';
+                    placeholderEl.style.filter = 'blur(0)';
+                    placeholderEl.style.transform = 'translateY(0)';
+                }, 400);
+            } else {
+                placeholderEl.textContent = text;
+                placeholderEl.style.opacity = '1';
+                placeholderEl.style.filter = 'blur(0)';
+                placeholderEl.style.transform = 'translateY(0)';
             }
-            .progress-bar:focus-within, .progress-bar:hover {
-                box-shadow: 0 0 8px #a0c4ff;
-            }
-            #upload-form {
-                animation: fadeInUp 0.8s cubic-bezier(.4,0,.2,1);
-            }
-            @keyframes fadeInUp {
-                from {
-                    opacity: 0;
-                    transform: translateY(40px);
+        }
+
+        function cyclePlaceholder() {
+            if (document.activeElement === instructionsEl || instructionsEl.value) return;
+            animating = true;
+            const nextIndex = (placeholderIndex + 1) % placeholderTexts.length;
+            showPlaceholder(placeholderTexts[nextIndex], true);
+            placeholderIndex = nextIndex;
+            setTimeout(() => { animating = false; }, 800);
+        }
+
+        if (placeholderEl && instructionsEl) {
+            showPlaceholder(placeholderTexts[0]);
+            let placeholderInterval = setInterval(cyclePlaceholder, 3000);
+
+            instructionsEl.addEventListener('focus', () => {
+                placeholderEl.style.opacity = '0';
+                clearInterval(placeholderInterval);
+            });
+            instructionsEl.addEventListener('blur', () => {
+                if (!instructionsEl.value) {
+                    placeholderEl.style.opacity = '1';
+                    placeholderInterval = setInterval(cyclePlaceholder, 2500);
                 }
-                to {
-                    opacity: 1;
-                    transform: none;
+            });
+            instructionsEl.addEventListener('input', () => {
+                if (instructionsEl.value) {
+                    placeholderEl.style.opacity = '0';
+                } else if (!animating) {
+                    placeholderEl.style.opacity = '1';
                 }
+            });
+        }
+
+        // ----- Audio / URL mutual exclusion & clear -----
+        if (clearAudioBtn && audioInput && youtubeInput) {
+            clearAudioBtn.addEventListener('click', () => {
+                audioInput.value = "";
+                youtubeInput.disabled = false;
+                clearAudioBtn.style.display = "none";
+            });
+
+            audioInput.addEventListener('change', () => {
+                if (audioInput.files.length > 0) {
+                    youtubeInput.disabled = true;
+                    clearAudioBtn.style.display = "inline-block";
+                } else {
+                    youtubeInput.disabled = false;
+                    clearAudioBtn.style.display = "none";
+                }
+            });
+
+            youtubeInput.addEventListener('input', () => {
+                if (youtubeInput.value.trim() !== "") {
+                    audioInput.disabled = true;
+                    clearAudioBtn.style.display = "none";
+                } else {
+                    audioInput.disabled = false;
+                }
+            });
+        }
+
+        // ----- Progress helpers -----
+        function updateProgress(percentage, status) {
+            if (progressFill)       progressFill.style.width = `${Math.round(percentage)}%`;
+            if (progressPercentage) progressPercentage.textContent = `${Math.round(percentage)}%`;
+            if (progressStatus)     progressStatus.textContent = status;
+        }
+
+        function showError(message) {
+            if (progressContainer) {
+                progressContainer.style.display = "none";
+                progressContainer.classList.remove('animated-in');
             }
-            #submit-btn:active {
-                transform: scale(0.97);
-                transition: transform 0.1s;
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Generate";
+            if (instructionsEl) instructionsEl.disabled = false;
+            if (audioInput)      audioInput.disabled = false;
+            if (youtubeInput)    youtubeInput.disabled = false;
+
+            if (errorMsg) {
+                errorMsg.textContent = message;
+                errorMsg.style.display = "block";
             }
-            #submit-btn {
-                transition: background 0.2s, color 0.2s, transform 0.1s;
-            }
-            #submit-btn:focus {
-                outline: 2px solid #a0c4ff;
-            }
-            .clear-file {
-                transition: background 0.2s, color 0.2s;
-            }
-            .clear-file:active {
-                background: #eee;
-            }
-            .custom-upload-btn {
-                display: inline-block;
-                padding: 10px 20px;
-                margin-top: 8px;
-                background-color: #007bff;
-                color: white;
-                border: none;
-                border-radius: 4px;
-                cursor: pointer;
-                font-size: 1em;
-                text-align: center;
-                transition: background-color 0.3s, transform 0.1s;
-            }
-            .custom-upload-btn:hover {
-                background-color: #0056b3;
-            }
-            .custom-upload-btn:active {
-                transform: scale(0.98);
-            }
-        </style>
+        }
+
+        // ----- Form submit + SSE progress -----
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                if (!submitBtn) return;
+
+                if (errorMsg) errorMsg.style.display = 'none';
+
+                // Basic validation: require either audio or URL
+                const hasAudio = audioInput && audioInput.files.length > 0;
+                const hasUrl   = youtubeInput && youtubeInput.value.trim() !== "";
+                if (!hasAudio && !hasUrl) {
+                    showError("Please upload an audio file or paste a YouTube link.");
+                    return;
+                }
+                if (hasAudio && hasUrl) {
+                    showError("Please provide either an audio file OR a YouTube link, not both.");
+                    return;
+                }
+
+                // Build form data
+                const formData = new FormData();
+                if (hasAudio) formData.append('audio_file', audioInput.files[0]);
+                if (hasUrl)   formData.append('youtube_url', youtubeInput.value.trim());
+                if (instructionsEl && instructionsEl.value.trim()) {
+                    formData.append('instructions', instructionsEl.value.trim());
+                }
+
+                // UI state
+                submitBtn.disabled = true;
+                submitBtn.textContent = "Processing...";
+                if (audioInput)     audioInput.disabled = true;
+                if (youtubeInput)   youtubeInput.disabled = true;
+                if (instructionsEl) instructionsEl.disabled = true;
+
+                if (progressContainer) {
+                    progressContainer.style.display = "block";
+                    setTimeout(() => progressContainer.classList.add('animated-in'), 40);
+                }
+                updateProgress(0, "Starting...");
+
+                // Start job
+                fetch('/', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.error) {
+                        throw new Error(data.error);
+                    }
+                    const taskId = data.task_id;
+                    if (!taskId) {
+                        throw new Error("Unexpected server response. Please try again.");
+                    }
+
+                    // Listen to SSE progress
+                    const es = new EventSource(`/progress/${taskId}`);
+
+                    es.onmessage = (event) => {
+                        const payload = JSON.parse(event.data);
+
+                        if (payload.error) {
+                            es.close();
+                            showError(payload.error);
+                            return;
+                        }
+
+                        if (typeof payload.progress === 'number') {
+                            updateProgress(payload.progress, payload.status || "Processing...");
+                        }
+
+                        if (payload.complete) {
+                            es.close();
+                            updateProgress(100, payload.status || "Complete");
+
+                            // If backend sent the final HTML content here, use it
+                            if (payload.result) {
+                                if (progressContainer) {
+                                    progressContainer.classList.remove('animated-in');
+                                    progressContainer.style.display = "none";
+                                }
+
+                                // Switch to editor view
+                                uploadOptions.style.display = 'none';
+                                ebookEditor.style.display = '';
+
+                                quill.clipboard.dangerouslyPasteHTML(payload.result);
+                                // Use backend-provided title if available
+                                const ebookTitle = payload.ebook_title || "New eBook";
+                                saveEbookToDB(ebookTitle, payload.result);
+
+                                submitBtn.disabled = false;
+                                submitBtn.textContent = "Generate";
+                                if (instructionsEl) instructionsEl.disabled = false;
+                                if (audioInput)     audioInput.disabled = false;
+                                if (youtubeInput)   youtubeInput.disabled = false;
+                            }
+                        }
+                    };
+
+                    es.onerror = () => {
+                        es.close();
+                        showError("Connection lost while tracking progress. The task may still complete on the server.");
+                    };
+                })
+                .catch(err => {
+                    showError(err.message || "Error starting task.");
+                });
+            });
+        }
+
+        // ----- Sidebar resize -----
+        const sidebar = document.querySelector('.sidebar');
+        const handle  = document.querySelector('.sidebar-resize-handle');
+        let isResizing = false;
+
+        if (sidebar && handle) {
+            handle.addEventListener('mousedown', () => {
+                isResizing = true;
+                document.body.style.cursor = 'ew-resize';
+                document.body.style.userSelect = 'none';
+            });
+            document.addEventListener('mousemove', (e) => {
+                if (!isResizing) return;
+                const containerLeft = sidebar.parentElement.getBoundingClientRect().left;
+                let newWidth = e.clientX - containerLeft;
+                newWidth = Math.max(160, Math.min(newWidth, 400));
+                sidebar.style.width = newWidth + 'px';
+            });
+            document.addEventListener('mouseup', () => {
+                if (isResizing) {
+                    isResizing = false;
+                    document.body.style.cursor = '';
+                    document.body.style.userSelect = '';
+                }
+            });
+        }
+    });
+    </script>
 </head>
 <body>
     <div class="container">
         <aside class="sidebar">
-            <h2 style="margin-top:0; color:hsl(0,0%,100%); font-size:1.3em;">Your eBooks</h2>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+                <h2 style="margin-top:0; color:hsl(0,0%,100%); font-size:1.3em;">Your eBooks</h2>
+                <button id="add-ebook-btn" title="Add new eBook" style="font-size:1.5em;padding:0.2em 0.6em;margin-left:8px;cursor:pointer;background:#374151;color:#fff;border:none;border-radius:6px; margin-bottom:1rem;">＋</button>
+            </div>
             <ul class="ebook-list">
-                <li>eBook Title 1</li>
-                <li>eBook Title 2</li>
-                <li>eBook Title 3</li>
+                <!-- Populated dynamically -->
             </ul>
             <div class="sidebar-resize-handle"></div>
         </aside>
+
         <main class="main-content">
-            <h1>Podscript</h1>
-            <form id="upload-form" method="POST" enctype="multipart/form-data" style="transition: opacity 0.4s;">
-                <label for="audio_file">Upload an audio file:</label>
-                <label for="audio_file" class="custom-upload-btn">Choose File</label>
-                <input type="file" id="audio_file" name="audio_file" accept="audio/*" style="display:none;">
-                <button type="button" class="clear-file" id="clear-audio" title="Clear selected file" style="display: none;">✕</button>
-                <br>
-                <label for="youtube_url">Or paste a YouTube link:</label>
-                <input type="url" id="youtube_url" name="youtube_url" placeholder="https://youtube.com/...">
-                <br>
-                <label for="instructions">How do you want your transcript?</label>
-                <div style="position:relative; width:100%; max-width:400px; margin: 0 auto;">
-                    <textarea id="instructions" name="instructions" rows="4" cols="50" style="width:100%; box-sizing:border-box; padding: 8px 8px;"></textarea>
-                    <div id="animated-placeholder" style="
-                        position:absolute; left:8px; top:8px; right:8px; pointer-events:none; color:#888; font-size:1em;
-                        transition: opacity 0.4s, filter 0.4s, transform 0.4s;
-                        white-space:pre-line; user-select:none; z-index:2;
-                        text-align:left; padding-left:0; padding-right:0;
-                    "></div>
-                </div>
-                <br>
-                <button type="submit" id="submit-btn">Generate</button>
-                <script>
-                    document.getElementById('upload-form').onsubmit = function(e) { return false; };
-                </script>
-            </form>
-            <br>
-            <div id="progress-container" style="display: none;">
-                <div class="progress-bar-wrapper">
-                    <div class="progress-bar">
-                        <div class="progress-fill" id="progress-fill"></div>
+            <div id="upload-options">
+                <h1>Podscript</h1>
+                <form id="upload-form" method="POST" enctype="multipart/form-data" style="transition: opacity 0.4s;">
+                    <label for="audio_file">Upload an audio file:</label>
+                    <label for="audio_file" class="custom-upload-btn">Choose File</label>
+                    <input type="file" id="audio_file" name="audio_file" accept="audio/*" style="display:none;">
+                    <button type="button" class="clear-file" id="clear-audio" title="Clear selected file" style="display: none;">✕</button>
+                    <br>
+
+                    <label for="youtube_url">Or paste a YouTube link:</label>
+                    <input type="url" id="youtube_url" name="youtube_url" placeholder="https://youtube.com/...">
+                    <br>
+
+                    <label for="instructions">How do you want your transcript?</label>
+                    <div style="position:relative; width:100%; max-width:400px; margin: 0 auto;">
+                        <textarea id="instructions" name="instructions" rows="4" cols="50"
+                                  style="width:100%; box-sizing:border-box; padding: 8px 8px;"></textarea>
+                        <div id="animated-placeholder" style="
+                            position:absolute; left:8px; top:8px; right:8px; pointer-events:none; color:#888; font-size:1em;
+                            transition: opacity 0.4s, filter 0.4s, transform 0.4s;
+                            white-space:pre-line; user-select:none; z-index:2;
+                            text-align:left; padding-left:0; padding-right:0;
+                        "></div>
                     </div>
-                    <div class="progress-text">
-                        <span id="progress-percentage">0%</span>
-                        <span id="progress-status">Starting...</span>
+                    <br>
+
+                    <button type="submit" id="submit-btn">Generate</button>
+                </form>
+
+                <br>
+
+                <div id="progress-container">
+                    <div class="progress-bar-wrapper">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span id="progress-percentage">0%</span>
+                            <span id="progress-status">Starting...</span>
+                        </div>
                     </div>
-                    <button id="cancel-btn-subtle" style="position:absolute; top:8px; right:12px; background:transparent; color:#aaa; border:none; font-size:1.2em; cursor:pointer; opacity:0.5; transition:opacity 0.2s; z-index:10;" title="Cancel">&#10005;</button>
                 </div>
-                <button id="cancel-btn" style="margin:18px auto 0 auto;display:block;padding:8px 24px;font-size:1em;background:#fff;color:#222;border:1px solid #ddd;border-radius:6px;cursor:pointer;z-index:20;position:relative;">Cancel</button>
-                <div id="snake-game-container" style="display:none; margin: 30px auto 0 auto; text-align:center;">
-                    <h3 style="margin-bottom:8px; color:#444;">Play Snake while you wait!</h3>
-                    <button id="snake-play-btn" style="margin-bottom:10px;padding:6px 18px;font-size:1em;background:#fff;color:#222;border:1px solid #ddd;border-radius:6px;cursor:pointer;">Play</button>
-                    <canvas id="snake-canvas" width="240" height="240" style="background:#222; border-radius:8px;display:none;"></canvas>
-                    <button id="snake-replay-btn" style="margin-top:10px;padding:6px 18px;font-size:1em;background:#fff;color:#222;border:1px solid #ddd;border-radius:6px;cursor:pointer;display:none;">Replay</button>
-                    <div style="color:#888; font-size:0.9em; margin-top:4px;">Use arrow keys</div>
-                </div>
+
+                <div id="error-message" style="display:none;color:#fecaca;font-weight:bold;margin-top:20px;"></div>
             </div>
-            <div id="error-message" style="display:none;color:#c00;font-weight:bold;margin-top:20px;"></div>
+
+            <div id="ebook-editor" style="display:none; margin-top: 16px;">
+                <div id="quill-editor"
+                     style="min-height: 320px; background: #ffffff; color: #111827; border-radius: 8px; margin-bottom: 16px;"></div>
+                <button id="save-ebook" style="margin-bottom:16px;">Save</button>
+            </div>
         </main>
     </div>
-    <script>
-    // Sidebar resize logic
-    const sidebar = document.querySelector('.sidebar');
-    const handle = document.querySelector('.sidebar-resize-handle');
-    let isResizing = false;
-
-    handle.addEventListener('mousedown', function(e) {
-        isResizing = true;
-        document.body.style.cursor = 'ew-resize';
-        document.body.style.userSelect = 'none';
-    });
-    document.addEventListener('mousemove', function(e) {
-        if (!isResizing) return;
-        const containerLeft = sidebar.parentElement.getBoundingClientRect().left;
-        let newWidth = e.clientX - containerLeft;
-        newWidth = Math.max(160, Math.min(newWidth, 400)); // min/max width
-        sidebar.style.width = newWidth + 'px';
-    });
-    document.addEventListener('mouseup', function() {
-        if (isResizing) {
-            isResizing = false;
-            document.body.style.cursor = '';
-            document.body.style.userSelect = '';
-        }
-    });
-    </script>
-<script>
-// Move script to end of body for reliability
-window.addEventListener("DOMContentLoaded", () => {
-    // Subtle cancel button logic (same as main cancel)
-    const cancelBtnSubtle = document.getElementById('cancel-btn-subtle');
-    cancelBtnSubtle.addEventListener('click', () => cancelBtn.click());
-    // Cancel button logic
-    const cancelBtn = document.getElementById('cancel-btn');
-    let currentEventSource = null;
-    let currentTaskId = null;
-    cancelBtn.addEventListener('click', () => {
-        if (currentEventSource) currentEventSource.close();
-        if (currentTaskId) {
-            fetch(`/cancel/${currentTaskId}`, {method: 'POST'});
-        }
-        stopSnakeGame();
-        progressContainer.style.display = 'none';
-        formElement.classList.remove('hide-on-generate');
-        errorMessage.classList.remove('hide-on-generate');
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Generate";
-        document.getElementById("instructions").disabled = false;
-        audioInput.disabled = false;
-        urlInput.disabled = false;
-    });
-    // Snake game logic
-    const snakeGameContainer = document.getElementById('snake-game-container');
-    const snakeCanvas = document.getElementById('snake-canvas');
-    const snakePlayBtn = document.getElementById('snake-play-btn');
-    const snakeReplayBtn = document.getElementById('snake-replay-btn');
-    let snakeGameActive = false;
-    let snakeInterval;
-    let snake, food, dx, dy, score, gameOver;
-    function startSnakeGame() {
-        snake = [{x:6, y:6}];
-        dx = 1; dy = 0;
-        food = {x: Math.floor(Math.random()*12), y: Math.floor(Math.random()*12)};
-        score = 0;
-        gameOver = false;
-        snakeGameActive = true;
-        snakeCanvas.style.display = '';
-        snakePlayBtn.style.display = 'none';
-        snakeReplayBtn.style.display = 'none';
-        drawSnakeGame();
-        if (snakeInterval) clearInterval(snakeInterval);
-        snakeInterval = setInterval(moveSnake, 180); // slower
-    }
-    function stopSnakeGame() {
-    snakeGameActive = false;
-    // Do NOT hide the container, just hide the canvas and replay button
-    snakeCanvas.style.display = 'none';
-    snakePlayBtn.style.display = '';
-    snakeReplayBtn.style.display = 'none';
-    if (snakeInterval) clearInterval(snakeInterval);
-    }
-    function drawSnakeGame() {
-        const ctx = snakeCanvas.getContext('2d');
-        ctx.clearRect(0,0,240,240);
-        // Draw food
-        ctx.fillStyle = '#e63946';
-        ctx.fillRect(food.x*20, food.y*20, 20, 20);
-        // Draw snake
-        ctx.fillStyle = '#a0c4ff';
-        for (const s of snake) ctx.fillRect(s.x*20, s.y*20, 20, 20);
-        // Draw score
-        ctx.fillStyle = '#fff';
-        ctx.font = 'bold 16px Inter, Arial';
-        ctx.fillText('Score: '+score, 8, 230);
-        if (gameOver) {
-            ctx.fillStyle = '#fff';
-            ctx.font = 'bold 24px Inter, Arial';
-            ctx.fillText('Game Over', 50, 120);
-            snakeReplayBtn.style.display = '';
-        }
-    }
-    function moveSnake() {
-        if (!snakeGameActive || gameOver) return;
-        const head = {x: snake[0].x + dx, y: snake[0].y + dy};
-        // Wall collision
-        if (head.x<0||head.x>11||head.y<0||head.y>11) { gameOver=true; drawSnakeGame(); return; }
-        // Self collision
-        for (let i=0;i<snake.length;i++) if (snake[i].x===head.x&&snake[i].y===head.y) { gameOver=true; drawSnakeGame(); return; }
-        snake.unshift(head);
-        // Food
-        if (head.x===food.x&&head.y===food.y) {
-            score++;
-            food = {x: Math.floor(Math.random()*12), y: Math.floor(Math.random()*12)};
-        } else {
-            snake.pop();
-        }
-        drawSnakeGame();
-    }
-    document.addEventListener('keydown', e => {
-        if (!snakeGameActive || gameOver) return;
-        if (e.key==='ArrowUp' && dy!==1) {dx=0;dy=-1;}
-        else if (e.key==='ArrowDown' && dy!==-1) {dx=0;dy=1;}
-        else if (e.key==='ArrowLeft' && dx!==1) {dx=-1;dy=0;}
-        else if (e.key==='ArrowRight' && dx!==-1) {dx=1;dy=0;}
-    });
-
-    // Touch swipe support for mobile
-    let touchStartX = null, touchStartY = null;
-    snakeCanvas.addEventListener('touchstart', function(e) {
-        if (e.touches.length === 1) {
-            touchStartX = e.touches[0].clientX;
-            touchStartY = e.touches[0].clientY;
-        }
-    });
-    snakeCanvas.addEventListener('touchend', function(e) {
-        if (!snakeGameActive || gameOver || touchStartX === null || touchStartY === null) return;
-        const touchEndX = e.changedTouches[0].clientX;
-        const touchEndY = e.changedTouches[0].clientY;
-        const dxTouch = touchEndX - touchStartX;
-        const dyTouch = touchEndY - touchStartY;
-        if (Math.abs(dxTouch) > Math.abs(dyTouch)) {
-            // Horizontal swipe
-            if (dxTouch > 20 && dx !== -1) { dx = 1; dy = 0; } // right
-            else if (dxTouch < -20 && dx !== 1) { dx = -1; dy = 0; } // left
-        } else {
-            // Vertical swipe
-            if (dyTouch > 20 && dy !== -1) { dx = 0; dy = 1; } // down
-            else if (dyTouch < -20 && dy !== 1) { dx = 0; dy = -1; } // up
-        }
-        touchStartX = null;
-        touchStartY = null;
-    });
-    snakePlayBtn.addEventListener('click', () => {
-        snakeCanvas.style.display = '';
-        startSnakeGame();
-    });
-    snakeReplayBtn.addEventListener('click', () => {
-        startSnakeGame();
-    });
-    // Hide all except progress on submit
-    const formElement = document.getElementById('upload-form');
-    const errorMessage = document.getElementById('error-message');
-    function hideAllExceptProgress() {
-        formElement.classList.add('hide-on-generate');
-        errorMessage.classList.add('hide-on-generate');
-        // Optionally hide other elements if needed
-    }
-    // Animated placeholder logic
-    const instructions = document.getElementById("instructions");
-    const placeholder = document.getElementById("animated-placeholder");
-    const placeholderTexts = [
-        "Simplify into paragraphs and headings",
-        "Summarize main points only",
-        "Make it a chaptered eBook",
-        "Transcribe as a Q&A format",
-        "Highlight action items"
-    ];
-    let placeholderIndex = 0;
-    let animating = false;
-
-    function showPlaceholder(text, animateOut = false) {
-        if (animateOut) {
-            placeholder.style.opacity = '0';
-            placeholder.style.filter = 'blur(4px)';
-            placeholder.style.transform = 'translateY(-5px)';
-            setTimeout(() => {
-                placeholder.textContent = text;
-                placeholder.style.transition = 'none';
-                placeholder.style.opacity = '0';
-                placeholder.style.filter = 'blur(4px)';
-                placeholder.style.transform = 'translateY(18px)';
-                // Force reflow
-                void placeholder.offsetWidth;
-                placeholder.style.transition = 'opacity 0.4s, filter 0.4s, transform 0.4s';
-                placeholder.style.opacity = '1';
-                placeholder.style.filter = 'blur(0)';
-                placeholder.style.transform = 'translateY(0)';
-            }, 400);
-        } else {
-            placeholder.textContent = text;
-            placeholder.style.opacity = '1';
-            placeholder.style.filter = 'blur(0)';
-            placeholder.style.transform = 'translateY(0)';
-        }
-    }
-
-    function cyclePlaceholder() {
-        if (document.activeElement === instructions || instructions.value) return;
-        animating = true;
-        const nextIndex = (placeholderIndex + 1) % placeholderTexts.length;
-        showPlaceholder(placeholderTexts[nextIndex], true);
-        placeholderIndex = nextIndex;
-        setTimeout(() => {
-            animating = false;
-        }, 800);
-    }
-
-    // Initial placeholder
-    showPlaceholder(placeholderTexts[0]);
-    let placeholderInterval = setInterval(cyclePlaceholder, 3000);
-
-    // Hide placeholder on focus or input
-    instructions.addEventListener('focus', () => {
-        placeholder.style.opacity = '0';
-    });
-    instructions.addEventListener('blur', () => {
-        if (!instructions.value) {
-            placeholder.style.opacity = '1';
-        }
-    });
-    instructions.addEventListener('input', () => {
-        if (instructions.value) {
-            placeholder.style.opacity = '0';
-        } else if (!animating) {
-            placeholder.style.opacity = '1';
-        }
-    });
-
-    // Pause cycling on focus/input
-    instructions.addEventListener('focus', () => clearInterval(placeholderInterval));
-    instructions.addEventListener('blur', () => {
-        if (!instructions.value) {
-            placeholderInterval = setInterval(cyclePlaceholder, 2500);
-        }
-    });
-
-    // Get all DOM elements first
-    const progressContainer = document.getElementById("progress-container");
-    const audioInput = document.getElementById("audio_file");
-    const urlInput = document.getElementById("youtube_url");
-    const clearAudioBtn = document.getElementById("clear-audio");
-    const form = document.getElementById("upload-form");
-    const submitBtn = document.getElementById("submit-btn");
-    const progressFill = document.getElementById("progress-fill");
-    const progressPercentage = document.getElementById("progress-percentage");
-    const progressStatus = document.getElementById("progress-status");
-    let wakeLock;
-    let fallbackVideo;
-
-    // Animate body in
-    setTimeout(() => document.body.classList.add('animated-in'), 30);
-    // Animate progress bar entrance when shown
-    const origDisplay = progressContainer.style.display;
-    const observer = new MutationObserver(() => {
-        if (progressContainer.style.display !== 'none' && !progressContainer.classList.contains('animated-in')) {
-            setTimeout(() => progressContainer.classList.add('animated-in'), 40);
-        } else if (progressContainer.style.display === 'none') {
-            progressContainer.classList.remove('animated-in');
-        }
-    });
-    observer.observe(progressContainer, { attributes: true, attributeFilter: ['style'] });
-
-    async function keepScreenAwake() {
-        useFallbackVideo();
-    }
-    function useFallbackVideo() {
-        if (!fallbackVideo) {
-            fallbackVideo = document.createElement('video');
-            fallbackVideo.src = 'data:video/mp4;base64,AAAA'; // 1-second silent clip
-            fallbackVideo.muted = true;
-            fallbackVideo.loop = true;
-            fallbackVideo.playsInline = true;
-            fallbackVideo.style.display = 'none';
-            document.body.appendChild(fallbackVideo);
-        }
-        fallbackVideo.play().catch(()=>{});
-    }
-
-    // Clear audio file functionality
-    clearAudioBtn.addEventListener("click", () => {
-        audioInput.value = "";
-        urlInput.disabled = false;
-        clearAudioBtn.style.display = "none";
-    });
-
-    // Existing input validation
-    audioInput.addEventListener("change", () => {
-        if (audioInput.files.length > 0) {
-            urlInput.disabled = true;
-            clearAudioBtn.style.display = "inline-block";
-        } else {
-            urlInput.disabled = false;
-            clearAudioBtn.style.display = "none";
-        }
-    });
-
-    urlInput.addEventListener("input", () => {
-        if (urlInput.value.trim() !== "") {
-            audioInput.disabled = true;
-        } else {
-            audioInput.disabled = false;
-        }
-    });
-
-    // Handle form submission with progress tracking
-    form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        document.getElementById("error-message").style.display = "none";
-        // Show progress bar and temporarily enable all inputs to capture their values
-        progressContainer.style.display = "block";
-        hideAllExceptProgress();
-        snakeGameContainer.style.display = '';
-        // Temporarily enable all inputs to ensure they're included in FormData
-        const wasAudioDisabled = audioInput.disabled;
-        const wasUrlDisabled = urlInput.disabled;
-        audioInput.disabled = false;
-        urlInput.disabled = false;
-        // Create form data while inputs are enabled
-        const formData = new FormData(form);
-        // Now disable form elements for processing
-        submitBtn.disabled = true;
-        submitBtn.textContent = "Processing...";
-        audioInput.disabled = true;
-        urlInput.disabled = true;
-        document.getElementById("instructions").disabled = true;
-        updateProgress(0, "Starting...");
-        try {
-            const response = await fetch("/", {
-                method: "POST",
-                body: formData
-            });
-            const data = await response.json();
-            if (data.error) {
-                throw new Error(data.error);
-            }
-            // Start listening for progress updates
-            const taskId = data.task_id;
-            if (!taskId) {
-                throw new Error("Unexpected server response. Please try again.");
-            }
-            currentTaskId = taskId;
-            currentEventSource = new EventSource(`/progress/${taskId}`);
-            currentEventSource.onmessage = (event) => {
-                const progressData = JSON.parse(event.data);
-                if (progressData.error) {
-                    currentEventSource.close();
-                    showError(progressData.error);
-                    stopSnakeGame();
-                } else if (progressData.complete) {
-                    currentEventSource.close();
-                    updateProgress(100, "Complete! Redirecting...");
-                    stopSnakeGame();
-                    setTimeout(() => {
-                        window.location.href = `/result/${taskId}`;
-                    }, 1000);
-                } else {
-                    updateProgress(progressData.progress, progressData.status);
-                }
-            };
-            currentEventSource.onerror = () => {
-                currentEventSource.close();
-                showError("Connection lost. Please try again.");
-                stopSnakeGame();
-            };
-        } catch (error) {
-            showError(error.message);
-            stopSnakeGame();
-        }
-    });
-
-    function updateProgress(percentage, status) {
-        progressFill.style.width = percentage + "%";
-        progressPercentage.textContent = Math.round(percentage) + "%";
-        progressStatus.textContent = status;
-    }
-
-    function showError(message) {
-        // Re-enable form on error
-        progressContainer.style.display = "none";
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Generate";
-        document.getElementById("instructions").disabled = false;
-        // Restore original input states
-        audioInput.disabled = false;
-        urlInput.disabled = false;
-        // Re-apply the mutual exclusion logic
-        if (audioInput.files.length > 0) {
-            urlInput.disabled = true;
-        } else if (urlInput.value.trim() !== "") {
-            audioInput.disabled = true;
-        }
-        // Show error message in the UI, not as alert
-        const errorDiv = document.getElementById("error-message");
-        errorDiv.textContent = message;
-        errorDiv.style.display = "block";
-        // Show form and error again if there was an error
-        formElement.classList.remove('hide-on-generate');
-        errorDiv.classList.remove('hide-on-generate');
-        stopSnakeGame();
-    }
-});
-</script>
-
 </body>
 </html>

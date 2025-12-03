@@ -1,3 +1,9 @@
+from flask_login import login_required, current_user
+from .models import Ebook
+
+
+
+
 # Place this after app and db are initialized
 # ...existing code...
 # Add this route after app and db are set up
@@ -105,6 +111,54 @@ class User(BaseUser, UserMixin):
 def create_db():
     db.create_all()
     return 'Database tables created!'
+
+# --- eBook API routes ---
+@app.route('/ebooks', methods=['GET'])
+@login_required
+def list_ebooks():
+    ebooks = Ebook.query.filter_by(user_id=current_user.id).all()
+    return jsonify([{'id': e.id, 'title': e.title} for e in ebooks])
+
+@app.route('/ebooks/<int:ebook_id>', methods=['GET'])
+@login_required
+def get_ebook(ebook_id):
+    ebook = Ebook.query.get_or_404(ebook_id)
+    if ebook.user_id != current_user.id:
+        return jsonify({'error': 'Forbidden'}), 403
+    return jsonify({'id': ebook.id, 'title': ebook.title, 'content': ebook.content})
+
+@app.route('/ebooks', methods=['POST'])
+@login_required
+def create_ebook():
+    data = request.json
+    # Try to get title from request, else fallback to video_title or audio_filename
+    title = data.get('title')
+    video_title = data.get('video_title')
+    audio_filename = data.get('audio_filename')
+    if not title:
+        if video_title:
+            title = video_title
+        elif audio_filename:
+            title = audio_filename
+        else:
+            title = 'Untitled eBook'
+    content = data.get('content', '')
+    ebook = Ebook(user_id=current_user.id, title=title, content=content)
+    db.session.add(ebook)
+    db.session.commit()
+    return jsonify({'id': ebook.id, 'title': ebook.title}), 201
+
+@app.route('/ebooks/<int:ebook_id>', methods=['PUT'])
+@login_required
+def update_ebook(ebook_id):
+    ebook = Ebook.query.get_or_404(ebook_id)
+    if ebook.user_id != current_user.id:
+        return jsonify({'error': 'Forbidden'}), 403
+    data = request.json
+    ebook.title = data.get('title', ebook.title)
+    ebook.content = data.get('content', ebook.content)
+    db.session.commit()
+    return jsonify({'success': True})
 
 # Initialize Flask-Login
 login_manager = LoginManager()
@@ -385,11 +439,18 @@ def process_audio_background(task_id, youtube_url, uploaded_filepath, instructio
         update_progress(100, "Complete!")
 
         # Mark as complete with result
+        # Determine title for frontend
+        ebook_title = None
+        if video_title:
+            ebook_title = video_title
+        elif uploaded_filepath:
+            ebook_title = os.path.basename(uploaded_filepath)
         result_obj = {
             'progress': 100,
             'status': 'Complete!',
             'complete': True,
-            'result': html_content
+            'result': html_content,
+            'ebook_title': ebook_title
         }
         if USE_LOCAL_PROGRESS:
             progress_data[task_id] = json.dumps(result_obj)
@@ -421,8 +482,12 @@ def get_result(task_id):
             else:
                 progress_data.pop(task_id, None)
             if 'result' in data:
-                print("Debug - Serving result via viewer.html")
-                return render_template("viewer.html", content=data['result'])
+                print("Debug - Serving result for AJAX or viewer")
+                # If AJAX/fetch, return only the passage div
+                if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.accept_mimetypes.best == 'application/json':
+                    return f'<div id="passage-content" style="display:none;">{data["result"]}</div>'
+                else:
+                    return render_template("viewer.html", content=data['result'])
             elif 'error' in data:
                 print("Debug - Serving error via index.html")
                 return render_template("index.html", error=data['error'])
