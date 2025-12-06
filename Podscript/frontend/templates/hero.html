@@ -10,14 +10,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../static/hero.css">
 
-    <link rel="icon" type="image/png" href="../logos/favicondarknobg.png">
-
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
 </head>
 <body>
     <header>
         <a href="#" class="logo">
-            <span class="logo-icon"><img src="../logos/favicondarknobg.png" alt="Podscript logo" style="width:32px;height:32px;vertical-align:middle;"></span>
-            Podscript.cc
+            <span class="logo-icon"><img src="{{ url_for('static', filename='favicondarknobg.png') }}" alt="Podscript logo" style="width:32px;height:32px;vertical-align:middle;"></span>
+            Podscript
         </a>
         <nav>
             <!--a href="#about">About</a-->

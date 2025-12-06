@@ -226,7 +226,7 @@ def signup():
         db.session.commit()
         flash('Account created! You are now logged in.')
         login_user(user)
-        return render_template('index.html')
+        return redirect(url_for('index'))
     return render_template('signup.html')
 
 @app.route('/login', methods=['GET', 'POST'])
@@ -238,7 +238,7 @@ def login():
         if user and user.check_password(password):
             login_user(user)
             flash('Login successful!')
-            return render_template('index.html')
+            return redirect(url_for('index'))
         else:
             flash('Invalid email or password.')
             return redirect(url_for('login'))
