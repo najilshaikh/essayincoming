@@ -224,7 +224,7 @@ def signup():
         user.set_password(password)
         db.session.add(user)
         db.session.commit()
-        flash('Account created! You are now logged in.')
+        # Removed flash message for account creation
         login_user(user)
         return redirect(url_for('dashboard'))
     return render_template('signup.html')
@@ -237,7 +237,7 @@ def login():
         user = User.query.filter_by(email=email).first()
         if user and user.check_password(password):
             login_user(user)
-            flash('Login successful!')
+            # Removed flash message for login success
             return redirect(url_for('dashboard'))
         else:
             flash('Invalid email or password.')

@@ -49,3 +49,5 @@ htmlcov/
 
 # misc
 Podscript/frontend/templates/temp.html
+Podscript/local.db
+*/local.db
