@@ -162,16 +162,14 @@ def transcribe_large_audio(audio_path, progress_callback=None):
 def generate_ebook_content(transcript_text, user_instructions=None, video_title=None):
     """Use GPT to turn transcript into structured ebook chapters with optional custom instructions."""
     system_prompt = (
-        "You are an expert writer who creates clear, well-structured summaries and notes. "
-        "Use Markdown formatting with proper heading hierarchy: "
-        "- Use # for the main title only "
-        "- Use ## for major sections "
-        "- Use ### for subsections " \
-        "- If information can be organized as a table (e.g., comparisons, schedules, lists with multiple attributes), use Markdown table syntax with headers and clear columns."
-        "- Use **bold** for emphasis within paragraphs "
-        "- Use bullet points (-) only for actual lists and places where necessary things to remember, but not for every piece of information. "
-        "- Write most content as regular paragraphs, with as well bullet points as well if suitable. "
-        "- If you can identify the actual title/topic from the content, use that as the main heading instead of generic titles."
+        "- Use <h1> only for the main title."
+        "- Use <h2> for major sections."
+        "- Use <h3> for subsections."
+        "- If information can be organized as a table (comparisons, schedules, multi-attribute lists), use proper HTML <table>, <thead>, <tbody>, <tr>, <th>, and <td> tags."
+        "- Use <strong> for emphasis within paragraphs."
+        "- Use <ul> and <li> only for actual lists, not for every piece of information."
+        "- Write most content inside <p> paragraphs, using lists only when appropriate."
+        "- If you can identify the actual title/topic from the content, use that as the <h1> heading instead of generic titles."
     )
 
     # Try to extract actual title from transcript if not provided
@@ -181,7 +179,7 @@ def generate_ebook_content(transcript_text, user_instructions=None, video_title=
     else:
         title_instruction = "Try to identify the actual title or main topic from the transcript content and use that as your main heading instead of generic phrases like 'Notes on...'."
 
-    user_prompt = f"{title_instruction}\n\nCreate a well-structured summary of this transcript. Use proper heading hierarchy and write most content as paragraphs, not bullet points. Only use bullet points for actual lists:\n\n{transcript_text}"
+    user_prompt = f"{title_instruction}\n\nCreate a well-structured summary of this transcript. Use proper heading hierarchy and write most content as paragraphs but also use bullet points. Also use bullet points for actual lists. Also make tables where necessary:\n\n{transcript_text}"
 
     # Append user instructions if provided
     if user_instructions and user_instructions.strip():

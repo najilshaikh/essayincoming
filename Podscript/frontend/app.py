@@ -125,7 +125,9 @@ def get_ebook(ebook_id):
     ebook = Ebook.query.get_or_404(ebook_id)
     if ebook.user_id != current_user.id:
         return jsonify({'error': 'Forbidden'}), 403
-    return jsonify({'id': ebook.id, 'title': ebook.title, 'content': ebook.content})
+    content = ebook.content or ''
+    # Return HTML as-is (no markdown conversion)
+    return jsonify({'id': ebook.id, 'title': ebook.title, 'content': content})
 
 @app.route('/ebooks', methods=['POST'])
 @login_required
@@ -416,8 +418,8 @@ def process_audio_background(task_id, youtube_url, uploaded_filepath, instructio
             return
         update_progress(80, "Generating summary...")
 
-        # Generate content
-        ebook_text = generate_ebook_content(transcript, user_instructions=instructions, video_title=video_title)
+        # Generate content (HTML)
+        ebook_html = generate_ebook_content(transcript, user_instructions=instructions, video_title=video_title)
         if is_canceled():
             update_progress(0, "Canceled by user.")
             return
@@ -427,19 +429,14 @@ def process_audio_background(task_id, youtube_url, uploaded_filepath, instructio
             update_progress(0, "Canceled by user.")
             return
 
-        # Convert Markdown to HTML
-        html_content = markdown.markdown(ebook_text, extensions=['extra'])
-
         # Clean up audio file (uploaded or downloaded)
         if filepath and os.path.exists(filepath):
             os.remove(filepath)
             print(f"Cleaned up audio file: {filepath}")
 
-
         update_progress(100, "Complete!")
 
-        # Mark as complete with result
-        # Determine title for frontend
+        # Mark as complete with result (store HTML)
         ebook_title = None
         if video_title:
             ebook_title = video_title
@@ -449,7 +446,7 @@ def process_audio_background(task_id, youtube_url, uploaded_filepath, instructio
             'progress': 100,
             'status': 'Complete!',
             'complete': True,
-            'result': html_content,
+            'result': ebook_html,  # Store HTML
             'ebook_title': ebook_title
         }
         if USE_LOCAL_PROGRESS:

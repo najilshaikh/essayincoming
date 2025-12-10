@@ -93,21 +93,30 @@
         }
         .sidebar {
             width: 260px;
-            background: #18181b;
+            background: hsl(0, 0%, 12.5%);
             padding: 16px;
             box-sizing: border-box;
+            position: relative;
+            height: 100vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            z-index: 100;
+            transition: transform 0.3s ease;
         }
         .main-content {
             flex: 1;
             padding: 24px;
             box-sizing: border-box;
-            background: #111827;
-            color: #f9fafb;
+            background: hsl(0, 0%, 10%);
+            color: hsl(0, 0%, 90%);
         }
         .ebook-list {
             list-style: none;
             padding: 0;
             margin: 0;
+            text-align: left; /* Ensure list items are left-aligned */
+            /*max-height: 70vh*/;
+            overflow-y: auto;
         }
         .ebook-list li {
             padding: 8px 10px;
@@ -117,6 +126,7 @@
             background: #27272f;
             color: #e5e7eb;
             font-size: 0.95rem;
+            text-align: left; /* Ensure text is left-aligned */
         }
         .ebook-list li:hover {
             background: #374151;
@@ -130,8 +140,30 @@
             right: -2px;
             bottom: 0;
         }
-        .sidebar {
-            position: relative;
+        .sidebar-toggle {
+            display: none;
+            position: fixed;
+            top: 18px;
+            left: 18px;
+            z-index: 200;
+            background: #18181b;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 2em;
+            padding: 0.2em 0.6em;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+        }
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.25);
+            z-index: 99;
         }
 
         /* Progress bar */
@@ -178,6 +210,32 @@
             font-size: 0.85rem;
             display: flex;
             justify-content: space-between;
+        }
+
+        /* Mobile styles */
+        @media (max-width: 700px) {
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                height: 100vh;
+                width: 80vw;
+                max-width: 320px;
+                transform: translateX(-100%);
+                box-shadow: 2px 0 16px rgba(0,0,0,0.18);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .sidebar-resize-handle {
+                display: none;
+            }
+            .sidebar-toggle {
+                display: block;
+            }
+            .container {
+                flex-direction: column;
+            }
         }
     </style>
 
@@ -253,7 +311,8 @@
                 .then(ebook => {
                     uploadOptions.style.display = 'none';
                     ebookEditor.style.display = '';
-                    quill.root.innerHTML = ebook.content;
+                    // Use Quill's API to insert HTML content for rich text
+                    quill.clipboard.dangerouslyPasteHTML(ebook.content || '');
                     currentEbookId = id;
                 });
         }
@@ -559,14 +618,37 @@
                 }
             });
         }
+
+        // Sidebar toggle logic for mobile
+        const sidebarToggle = document.getElementById('sidebar-toggle');
+        const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+        function openSidebar() {
+            sidebar.classList.add('open');
+            sidebarBackdrop.style.display = 'block';
+        }
+        function closeSidebar() {
+            sidebar.classList.remove('open');
+            sidebarBackdrop.style.display = 'none';
+        }
+        if (sidebarToggle && sidebar && sidebarBackdrop) {
+            sidebarToggle.addEventListener('click', openSidebar);
+            sidebarBackdrop.addEventListener('click', closeSidebar);
+        }
+
+        // Close sidebar on navigation (mobile)
+        document.querySelectorAll('.ebook-list li').forEach(function(li) {
+            li.addEventListener('click', closeSidebar);
+        });
     });
     </script>
 </head>
 <body>
+    <button class="sidebar-toggle" id="sidebar-toggle" title="Show sidebar">☰</button>
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
     <div class="container">
-        <aside class="sidebar">
+        <aside class="sidebar" id="sidebar">
             <div style="display:flex;align-items:center;justify-content:space-between;">
-                <h2 style="margin-top:0; color:hsl(0,0%,100%); font-size:1.3em;">Your eBooks</h2>
+                <h2 style="margin-top:0; color:hsl(0,0%,100%); font-size:1.3em;">My Notes</h2>
                 <button id="add-ebook-btn" title="Add new eBook" style="font-size:1.5em;padding:0.2em 0.6em;margin-left:8px;cursor:pointer;background:#374151;color:#fff;border:none;border-radius:6px; margin-bottom:1rem;">＋</button>
             </div>
             <ul class="ebook-list">
@@ -589,7 +671,7 @@
                     <input type="url" id="youtube_url" name="youtube_url" placeholder="https://youtube.com/...">
                     <br>
 
-                    <label for="instructions">How do you want your transcript?</label>
+                    <label for="instructions">How do you want your notes?</label>
                     <div style="position:relative; width:100%; max-width:400px; margin: 0 auto;">
                         <textarea id="instructions" name="instructions" rows="4" cols="50"
                                   style="width:100%; box-sizing:border-box; padding: 8px 8px;"></textarea>
@@ -622,10 +704,9 @@
                 <div id="error-message" style="display:none;color:#fecaca;font-weight:bold;margin-top:20px;"></div>
             </div>
 
-            <div id="ebook-editor" style="display:none; margin-top: 16px;">
-                <div id="quill-editor"
-                     style="min-height: 320px; background: #ffffff; color: #111827; border-radius: 8px; margin-bottom: 16px;"></div>
-                <button id="save-ebook" style="margin-bottom:16px;">Save</button>
+            <div id="ebook-editor" style="display:none; margin-top: 8px; max-width: 70rem;">
+            <div id="quill-editor" style="min-height: 320px; background: hsl(0, 0%, 10%); color: hsl(0, 0%, 90%); margin-bottom: 16px;"></div>
+                <button id="save-ebook" style="margin-bottom:16px;">SAVE</button>
             </div>
         </main>
     </div>

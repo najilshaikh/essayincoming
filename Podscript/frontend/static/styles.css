@@ -294,7 +294,7 @@ button[type="submit"]:hover {
     background: transparent !important;
     color: hsl(0, 0%, 95%) !important;
     min-height: 350px !important;
-    font-size: 1.2em !important;
+    font-size: 125% !important;
     font-family: "Inter", Helvetica, Arial, sans-serif !important;
 }
 .ql-toolbar button,
