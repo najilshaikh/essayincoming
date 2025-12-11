@@ -1,3 +1,9 @@
+/* Custom Quill code block styling for ebooks */
+.ql-snow .ql-editor code, .ql-snow .ql-editor pre {
+    background-color: hsl(0, 0%, 50%);
+    border-radius: 3px;
+    color: hsl(0, 0%, 5%);
+}
 /* ------------------------------
    LAYOUT & SIDEBAR (INDEX PAGE)
 ------------------------------ */
@@ -164,7 +170,7 @@ textarea {
 }
 
 input:focus, textarea:focus {
-
+}
 
 
 /* ------------------------------
@@ -288,7 +294,6 @@ button[type="submit"]:hover {
     border-top: none !important;
     border-radius: 0 0 8px 8px !important;
     min-height: 400px !important;
-    font-size: 1.2em !important;
 }
 .ql-editor {
     background: transparent !important;
@@ -426,6 +431,9 @@ body.light-mode pre, body.light-mode code {
 ------------------------------ */
 
 @media (max-width: 600px) {
+    .ql-snow .ql-editor {
+        font-size: 0.92em !important;
+    }
     .icon-btn, .pdf-btn-wrapper, #toggle-theme-btn {
         height: 3.2em !important;
         min-width: 3.2em !important;
