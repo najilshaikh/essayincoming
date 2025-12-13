@@ -179,7 +179,7 @@ serializer = URLSafeTimedSerializer(app.secret_key or 'dev-secret-key')
 resend.api_key = os.environ.get("RESEND_API_KEY")
 def send_email(to_email, subject, html_content):
     params = {
-        "from": os.environ.get("support@podscript.cc", "Podscript <support@podscript.cc>"),
+        "from": os.environ.get("support@essayincoming.com", "essayincoming <support@essayincoming.com>"),
         "to": [to_email],
         "subject": subject,
         "html": html_content,

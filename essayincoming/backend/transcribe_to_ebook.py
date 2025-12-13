@@ -201,10 +201,10 @@ def save_as_EPUB(transcript_text, filename="Podscribe/backend/output/ebook.epub"
         book = epub.EpubBook()
 
         # Metadata
-        book.set_identifier("podscript-ebook")
-        book.set_title("Podscript Transcript Ebook")
+        book.set_identifier("essayincoming-ebook")
+        book.set_title("essayincoming Transcript Ebook")
         book.set_language("en")
-        book.add_author("Podscript")
+        book.add_author("essayincoming")
 
         # Split transcript into chapters by blank lines
         paragraphs = [p.strip() for p in transcript_text.split("\n") if p.strip()]
@@ -294,8 +294,8 @@ def main_process(audio_path, instructions=None):
     transcript = transcribe_audio(audio_path)
 
     # Save transcript
-    os.makedirs("Podscript/backend/transcribes", exist_ok=True)
-    transcript_file = os.path.join("Podscript/backend/transcribes", "transcribe.txt")
+    os.makedirs("essayincoming/backend/transcribes", exist_ok=True)
+    transcript_file = os.path.join("essayincoming/backend/transcribes", "transcribe.txt")
     with open(transcript_file, "w", encoding="utf-8") as f:
         f.write(transcript)
 
@@ -303,7 +303,7 @@ def main_process(audio_path, instructions=None):
     ebook_text = generate_ebook_content(transcript, user_instructions=instructions)
 
     # Save EPUB
-    output_path = "C:\\Users\\shaik\\OneDrive\\Documents\\VS Code\\Podscript\\backend\\output\\ebook.epub"
+    output_path = "C:\\Users\\shaik\\OneDrive\\Documents\\VS Code\\essayincoming\\backend\\output\\ebook.epub"
 
     save_as_EPUB(ebook_text, output_path)
 

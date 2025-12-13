@@ -21,9 +21,9 @@ cookies.txt
 **/cookies.txt
 
 # Project outputs
-Podscript/backend/output/
-Podscript/backend/audio/
-Podscript/backend/transcribes/
+essayincoming/backend/output/
+essayincoming/backend/audio/
+essayincoming/backend/transcribes/
 uploads/
 downloads/
 
@@ -48,6 +48,6 @@ desktop.ini
 htmlcov/
 
 # misc
-Podscript/frontend/templates/temp.html
-Podscript/local.db
+essayincoming/frontend/templates/temp.html
+essayincoming/local.db
 */local.db
