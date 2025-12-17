@@ -163,8 +163,8 @@ def generate_ebook_content(transcript_text, user_instructions=None, video_title=
     """Use GPT to turn transcript into structured ebook chapters with optional custom instructions."""
     system_prompt = (
         "- Use <h1> only for the main title."
-        "- Use <h2> for major sections."
-        "- Use <h3> for subsections."
+        "- Use <h2> for headings of major sections."
+        "- Use <h3> for headings of subsections."
         "- If information can be organized as a table (comparisons, schedules, multi-attribute lists), use proper HTML <table>, <thead>, <tbody>, <tr>, <th>, and <td> tags."
         "- Use <strong> for emphasis within paragraphs."
         "- Use <ul> and <li> only for actual lists, not for every piece of information."

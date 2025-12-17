@@ -103,6 +103,21 @@
             z-index: 100;
             transition: transform 0.3s ease;
         }
+        .sidebar::-webkit-scrollbar {
+        height: 8px; /* horizontal scrollbar height */
+        background: transparent; /* track color */
+        }
+        .sidebar::-webkit-scrollbar-thumb {
+        background: #888; /* thumb color */
+        border-radius: 4px;
+        }
+        .sidebar::-webkit-scrollbar-thumb:hover {
+        background: #555; /* thumb hover color */
+        }
+        .sidebar {
+        scrollbar-color: #888 #222; /* thumb color, track color */
+        scrollbar-width: thin;      /* auto | thin | none */
+}
         .main-content {
             flex: 1;
             padding: 24px;
@@ -297,7 +312,7 @@
                         li.textContent = ebook.title;
                         li.dataset.id = ebook.id;
                         li.onclick = () => selectEbook(ebook.id);
-                        list.appendChild(li);
+                        list.prepend(li);
                     });
                 })
                 .catch(() => {

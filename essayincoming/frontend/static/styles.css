@@ -83,6 +83,30 @@ body {
     padding: 0;
     background: hsl(240, 7%, 10%);
     color: hsl(0, 0%, 95%);
+    overflow: hidden; /* Disable main page scrolling */
+}
+
+/* Enable and style scrollbar for Quill editor */
+#quill-editor {
+    overflow-y: auto !important;
+    height: calc(100vh - 200px); /* Adjust 200px to match your header/footer/other content height */
+    min-height: 200px;
+    max-height: 100vh;
+}
+#quill-editor::-webkit-scrollbar {
+    width: 8px;
+    background: transparent;
+}
+#quill-editor::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+}
+#quill-editor::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+#quill-editor {
+    scrollbar-width: thin;
+    scrollbar-color: #888 transparent;
 }
 
 /* h1 color is now controlled by theme classes */
@@ -286,6 +310,24 @@ button[type="submit"]:hover {
     border: 1.5px solid hsl(240, 13%, 26%) !important;
     color: hsl(0, 0%, 95%) !important;
     border-radius: 8px 8px 0 0 !important;
+    white-space: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+.ql-toolbar::-webkit-scrollbar {
+  height: 8px; /* horizontal scrollbar height */
+  background: transparent; /* track color */
+}
+.ql-toolbar::-webkit-scrollbar-thumb {
+  background: #888; /* thumb color */
+  border-radius: 4px;
+}
+.ql-toolbar::-webkit-scrollbar-thumb:hover {
+  background: #555; /* thumb hover color */
+}
+.ql-toolbar {
+  scrollbar-color: #888 transparent; /* thumb color, transparent track */
+  scrollbar-width: thin;
 }
 .ql-container {
     background: hsl(240, 7%, 10%) !important;
