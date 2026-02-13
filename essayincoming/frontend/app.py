@@ -1,5 +1,5 @@
 from flask_login import login_required, current_user
-from .models import Ebook
+from models import Ebook
 
 
 
@@ -16,7 +16,7 @@ print("FILES IN APP DIRECTORY:", os.listdir(os.path.dirname(__file__)))
 print("PYTHON SEARCH PATH:", sys.path)
 print("=== END DEBUG ===")
 
-from .models import db, User as BaseUser
+from models import db, User as BaseUser
 print("✅ Successfully imported models.py and loaded db, User.")
 from dotenv import load_dotenv
 from pathlib import Path
@@ -145,6 +145,9 @@ def create_ebook():
         else:
             title = 'Untitled eBook'
     content = data.get('content', '')
+    print("=== QUILL CONTENT RECEIVED ===")
+    print(content)
+    print("=== END CONTENT ===")
     ebook = Ebook(user_id=current_user.id, title=title, content=content)
     db.session.add(ebook)
     db.session.commit()
@@ -169,7 +172,7 @@ login_manager.login_view = 'login'
 
 @login_manager.user_loader
 def load_user(user_id):
-    return User.query.get(int(user_id))
+    return db.session.get(User, int(user_id))
 
 
 serializer = URLSafeTimedSerializer(app.secret_key or 'dev-secret-key')
@@ -532,4 +535,8 @@ def reset_password(token):
     return render_template('reset_password.html', token=token)
 
 if __name__ == "__main__":
-    app.run(host='0.0.0.0', port=int(os.environ.get('PORT', 5000)))
+    app.run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5000)),
+        debug=True
+    )

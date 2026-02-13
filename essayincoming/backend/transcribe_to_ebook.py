@@ -162,14 +162,29 @@ def transcribe_large_audio(audio_path, progress_callback=None):
 def generate_ebook_content(transcript_text, user_instructions=None, video_title=None):
     """Use GPT to turn transcript into structured ebook chapters with optional custom instructions."""
     system_prompt = (
-        "- Use <h1> only for the main title."
-        "- Use <h2> for headings of major sections."
-        "- Use <h3> for headings of subsections."
-        "- If information can be organized as a table (comparisons, schedules, multi-attribute lists), use proper HTML <table>, <thead>, <tbody>, <tr>, <th>, and <td> tags."
-        "- Use <strong> for emphasis within paragraphs."
-        "- Use <ul> and <li> only for actual lists, not for every piece of information."
-        "- Write most content inside <p> paragraphs, using lists only when appropriate."
-        "- If you can identify the actual title/topic from the content, use that as the <h1> heading instead of generic titles."
+        "- OUTPUT ONLY VALID HTML. NO PLAIN TEXT IS ALLOWED.\n"
+        "- Use <h1> only for the main title.\n"
+        "- Use <h2> for headings of major sections.\n"
+        "- Use <h3> for headings of subsections.\n"
+        "- If information is presented in rows/columns or comparisons, you MUST output it as a valid HTML <table>.\n"
+        "- NEVER inline table content as plain text.\n"
+        "- A table MUST include <table>, <thead>, <tbody>, <tr>, <th>, and <td> tags.\n"
+        "- Headings (<h2>, <h3>) MUST NOT appear inside or on the same line as table content.\n"
+        "- If you cannot structure a table correctly, use paragraphs instead. Never output collapsed tables.\n"
+        "- Example table structure:\n"
+        "<table>\n"
+        "  <thead>\n"
+        "    <tr><th>Government Form</th><th>Main Characteristic</th><th>Examples</th><th>Challenges</th></tr>\n"
+        "  </thead>\n"
+        "  <tbody>\n"
+        "    <tr><td>Monarchy</td><td>Hereditary rule</td><td>UK, Japan, Saudi Arabia</td><td>Potential for unsuitable leaders</td></tr>\n"
+        "    <tr><td>Democracy</td><td>Citizen control through voting</td><td>Norway, Sweden</td><td>Potential instability</td></tr>\n"
+        "  </tbody>\n"
+        "</table>\n"
+        "- Use <strong> for emphasis within paragraphs.\n"
+        "- Use <ul> and <li> only for actual lists, not for every piece of information.\n"
+        "- Write most content inside <p> paragraphs, using lists only when appropriate.\n"
+        "- If you can identify the actual title/topic from the content, use that as the <h1> heading instead of generic titles.\n"
     )
 
     # Try to extract actual title from transcript if not provided
@@ -207,10 +222,8 @@ def save_as_EPUB(transcript_text, filename="Podscribe/backend/output/ebook.epub"
         book.add_author("essayincoming")
 
         # Split transcript into chapters by blank lines
-        paragraphs = [p.strip() for p in transcript_text.split("\n") if p.strip()]
-        chapter_content = "<h1>Transcript</h1>"
-        for p in paragraphs:
-            chapter_content += f"<p>{p}</p>"
+        chapter_content = transcript_text
+
 
         # Create chapter
         c1 = epub.EpubHtml(title="Transcript", file_name="chap_01.xhtml", lang="en")

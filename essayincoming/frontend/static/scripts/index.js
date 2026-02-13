@@ -1,0 +1,381 @@
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-E1Q5014DLE');
+
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(() => document.body.classList.add('animated-in'), 30);
+
+    // ----- Element references -----
+    const form           = document.getElementById('upload-form');
+    const submitBtn      = document.getElementById('submit-btn');
+    const audioInput     = document.getElementById('audio_file');
+    const youtubeInput   = document.getElementById('youtube_url');
+    const clearAudioBtn  = document.getElementById('clear-audio');
+    const instructionsEl = document.getElementById('instructions');
+    const placeholderEl  = document.getElementById('animated-placeholder');
+    const errorMsg       = document.getElementById('error-message');
+    const progressContainer  = document.getElementById('progress-container');
+    const progressFill       = document.getElementById('progress-fill');
+    const progressPercentage = document.getElementById('progress-percentage');
+    const progressStatus     = document.getElementById('progress-status');
+
+    const uploadOptions = document.getElementById('upload-options');
+    const ebookEditor   = document.getElementById('ebook-editor');
+
+    const sidebar = document.querySelector('.sidebar');
+    const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+    const sidebarToggle = document.getElementById('sidebar-toggle');
+    const handle  = document.querySelector('.sidebar-resize-handle');
+
+    let currentEbookId = null;
+    let isResizing = false;
+
+    // ----- TinyMCE setup -----
+    tinymce.init({
+        selector: '#ebook-editor-textarea',
+        menubar: false,
+        plugins: 'lists link image code table',
+        toolbar: 'sidebarToggle | undo redo | bold italic underline | bullist numlist | alignleft aligncenter alignright | link image | code',
+        content_style: `
+            body { background: #111; color: #eee; margin: 0; padding: 20px; font-size: 16px; line-height: 1.6; }
+        `,
+        autoresize_bottom_margin: 20,
+        height: '100vh',
+        resize: false,
+        statusbar: false,
+        setup: function(editor) {
+            editor.ui.registry.addButton('sidebarToggle', {
+                tooltip: 'Show sidebar',
+                icon: 'sidetoggle',
+                onAction: function() {
+                    if (sidebar.classList.contains('open')) {
+                        closeSidebar();
+                        this.icon = '→';
+                    } else {
+                        openSidebar();
+                        this.icon = '←';
+                    }
+                }
+            });
+
+            editor.ui.registry.addIcon('sidetoggle', '<img src="/static/icons/image.png" style="width:25px;height:25px;" />');
+
+
+            let saveTimeout;
+            editor.on('keyup change', function() {
+                if (!currentEbookId) return;
+                clearTimeout(saveTimeout);
+                saveTimeout = setTimeout(function() {
+                    const content = editor.getContent();
+                    fetch(`/ebooks/${currentEbookId}`, {
+                        method: 'PUT',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ content })
+                    });
+                }, 1000);
+            });
+        }
+    });
+
+    // ----- Floating sidebar toggle -----
+    function openSidebar() {
+        sidebar.classList.add('open');
+        sidebarBackdrop.style.display = 'block';
+        updateFloatingToggle();
+    }
+
+    function closeSidebar() {
+        sidebar.classList.remove('open');
+        sidebarBackdrop.style.display = 'none';
+        updateFloatingToggle();
+    }
+
+    function updateFloatingToggle() {
+        if (!sidebarToggle) return;
+        // Show toggle only if sidebar is closed and we are on form page
+        if (!sidebar.classList.contains('open') && uploadOptions.style.display !== 'none') {
+            sidebarToggle.style.display = 'flex';
+        } else {
+            sidebarToggle.style.display = 'none';
+        }
+    }
+
+    if (sidebarToggle && sidebarBackdrop) {
+        sidebarToggle.addEventListener('click', () => {
+            if (sidebar.classList.contains('open')) {
+                closeSidebar();
+            } else {
+                openSidebar();
+            }
+        });
+        sidebarBackdrop.addEventListener('click', closeSidebar);
+    }
+
+    // ----- Sidebar resize -----
+    function startResize(e) {
+        if (!sidebar.classList.contains('open') && window.innerWidth <= 768) return;
+        isResizing = true;
+        document.body.style.cursor = 'ew-resize';
+        document.body.style.userSelect = 'none';
+        e.preventDefault();
+    }
+
+    function resize(e) {
+        if (!isResizing) return;
+        e.preventDefault();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const containerLeft = sidebar.parentElement.getBoundingClientRect().left;
+        let newWidth = clientX - containerLeft;
+        newWidth = Math.max(160, Math.min(newWidth, 400));
+        sidebar.style.width = newWidth + 'px';
+    }
+
+    function stopResize() {
+        if (!isResizing) return;
+        isResizing = false;
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+    }
+
+    if (sidebar && handle) {
+        handle.addEventListener('mousedown', startResize);
+        document.addEventListener('mousemove', resize);
+        document.addEventListener('mouseup', stopResize);
+
+        handle.addEventListener('touchstart', startResize, { passive: false });
+        document.addEventListener('touchmove', resize, { passive: false });
+        document.addEventListener('touchend', stopResize);
+        document.addEventListener('touchcancel', stopResize);
+    }
+
+    // ----- Placeholder animation -----
+    const placeholderTexts = [
+        "Simplify into paragraphs and headings",
+        "Summarize main points only",
+        "Make it a chaptered eBook",
+        "Transcribe as a Q&A format",
+        "Highlight action items"
+    ];
+    let placeholderIndex = 0;
+    let animating = false;
+
+    function showPlaceholder(text, animateOut = false) {
+        if (!placeholderEl) return;
+        if (animateOut) {
+            placeholderEl.style.opacity = '0';
+            placeholderEl.style.filter = 'blur(4px)';
+            placeholderEl.style.transform = 'translateY(-5px)';
+            setTimeout(() => {
+                placeholderEl.textContent = text;
+                placeholderEl.style.transition = 'none';
+                placeholderEl.style.opacity = '0';
+                placeholderEl.style.filter = 'blur(4px)';
+                placeholderEl.style.transform = 'translateY(18px)';
+                void placeholderEl.offsetWidth;
+                placeholderEl.style.transition = 'opacity 0.4s, filter 0.4s, transform 0.4s';
+                placeholderEl.style.opacity = '1';
+                placeholderEl.style.filter = 'blur(0)';
+                placeholderEl.style.transform = 'translateY(0)';
+            }, 400);
+        } else {
+            placeholderEl.textContent = text;
+            placeholderEl.style.opacity = '1';
+            placeholderEl.style.filter = 'blur(0)';
+            placeholderEl.style.transform = 'translateY(0)';
+        }
+    }
+
+    function cyclePlaceholder() {
+        if (document.activeElement === instructionsEl || instructionsEl.value) return;
+        animating = true;
+        const nextIndex = (placeholderIndex + 1) % placeholderTexts.length;
+        showPlaceholder(placeholderTexts[nextIndex], true);
+        placeholderIndex = nextIndex;
+        setTimeout(() => { animating = false; }, 800);
+    }
+
+    if (placeholderEl && instructionsEl) {
+        showPlaceholder(placeholderTexts[0]);
+        let placeholderInterval = setInterval(cyclePlaceholder, 3000);
+
+        instructionsEl.addEventListener('focus', () => {
+            placeholderEl.style.opacity = '0';
+            clearInterval(placeholderInterval);
+        });
+        instructionsEl.addEventListener('blur', () => {
+            if (!instructionsEl.value) {
+                placeholderEl.style.opacity = '1';
+                placeholderInterval = setInterval(cyclePlaceholder, 2500);
+            }
+        });
+        instructionsEl.addEventListener('input', () => {
+            if (instructionsEl.value) {
+                placeholderEl.style.opacity = '0';
+            } else if (!animating) {
+                placeholderEl.style.opacity = '1';
+            }
+        });
+    }
+
+    // ----- Audio/URL logic -----
+    if (clearAudioBtn && audioInput && youtubeInput) {
+        clearAudioBtn.addEventListener('click', () => {
+            audioInput.value = "";
+            youtubeInput.disabled = false;
+            clearAudioBtn.style.display = "none";
+        });
+        audioInput.addEventListener('change', () => {
+            youtubeInput.disabled = audioInput.files.length > 0;
+            clearAudioBtn.style.display = audioInput.files.length ? 'inline-block' : 'none';
+        });
+        youtubeInput.addEventListener('input', () => {
+            audioInput.disabled = youtubeInput.value.trim() !== "";
+            clearAudioBtn.style.display = 'none';
+        });
+    }
+
+    // ----- Fetch / Save eBooks -----
+    function fetchEbooks() {
+        fetch('/ebooks')
+            .then(res => res.json())
+            .then(ebooks => {
+                const list = document.querySelector('.ebook-list');
+                list.innerHTML = '';
+                ebooks.forEach(ebook => {
+                    const li = document.createElement('li');
+                    li.textContent = ebook.title;
+                    li.dataset.id = ebook.id;
+                    li.onclick = () => selectEbook(ebook.id);
+                    list.prepend(li);
+                });
+            });
+    }
+
+    function saveEbookToDB(title, content) {
+        fetch('/ebooks', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ title, content })
+        }).then(() => fetchEbooks());
+    }
+
+    function selectEbook(id) {
+        fetch(`/ebooks/${id}`)
+            .then(res => res.json())
+            .then(ebook => {
+                uploadOptions.style.display = 'none';
+                ebookEditor.style.display = '';
+                tinymce.get('ebook-editor-textarea').setContent(ebook.content || '');
+                currentEbookId = id;
+                updateFloatingToggle();
+            });
+    }
+
+    // Close sidebar on mobile nav
+    document.querySelectorAll('.ebook-list li').forEach(li => {
+        li.addEventListener('click', closeSidebar);
+    });
+
+    // ----- Initial state -----
+    fetchEbooks();
+    showUploadOptions();
+
+    function showUploadOptions() {
+        if (!uploadOptions || !ebookEditor) return;
+        uploadOptions.style.display = '';      // show form
+        ebookEditor.style.display = 'none';    // hide editor
+        currentEbookId = null;
+        updateFloatingToggle();                // show floating toggle if needed
+    }
+    const addEbookBtn = document.getElementById('add-ebook-btn');
+    if (addEbookBtn) {
+        addEbookBtn.addEventListener('click', function() {
+            showUploadOptions();  // switch to the upload form
+            closeSidebar();        // optional: close sidebar on mobile when adding new ebook
+        });
+    }
+    // ----- Form submit + SSE -----
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (!submitBtn) return;
+
+            if (errorMsg) errorMsg.style.display = 'none';
+
+            const hasAudio = audioInput && audioInput.files.length > 0;
+            const hasUrl   = youtubeInput && youtubeInput.value.trim() !== "";
+            if (!hasAudio && !hasUrl) return showError("Please upload an audio file or paste a YouTube link.");
+            if (hasAudio && hasUrl) return showError("Please provide either an audio file OR a YouTube link, not both.");
+
+            const formData = new FormData();
+            if (hasAudio) formData.append('audio_file', audioInput.files[0]);
+            if (hasUrl)   formData.append('youtube_url', youtubeInput.value.trim());
+            if (instructionsEl && instructionsEl.value.trim()) formData.append('instructions', instructionsEl.value.trim());
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Processing...";
+            if (audioInput) audioInput.disabled = true;
+            if (youtubeInput) youtubeInput.disabled = true;
+            if (instructionsEl) instructionsEl.disabled = true;
+
+            if (progressContainer) {
+                progressContainer.style.display = "block";
+                setTimeout(() => progressContainer.classList.add('animated-in'), 40);
+            }
+            updateProgress(0, "Starting...");
+
+            fetch('/', { method: 'POST', body: formData })
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) throw new Error(data.error);
+                const taskId = data.task_id;
+                if (!taskId) throw new Error("Unexpected server response. Please try again.");
+
+                const es = new EventSource(`/progress/${taskId}`);
+                es.onmessage = (event) => {
+                    const payload = JSON.parse(event.data);
+                    if (payload.error) { es.close(); return showError(payload.error); }
+                    if (typeof payload.progress === 'number') updateProgress(payload.progress, payload.status || "Processing...");
+                    if (payload.complete) {
+                        es.close();
+                        updateProgress(100, payload.status || "Complete");
+                        if (payload.result) {
+                            progressContainer.classList.remove('animated-in');
+                            progressContainer.style.display = "none";
+                            uploadOptions.style.display = 'none';
+                            ebookEditor.style.display = '';
+                            tinymce.get('ebook-editor-textarea').setContent(payload.result);
+                            saveEbookToDB(payload.ebook_title || "New eBook", payload.result);
+
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = "Generate";
+                            if (instructionsEl) instructionsEl.disabled = false;
+                            if (audioInput) audioInput.disabled = false;
+                            if (youtubeInput) youtubeInput.disabled = false;
+                            updateFloatingToggle();
+                        }
+                    }
+                };
+                es.onerror = () => { es.close(); showError("Connection lost while tracking progress."); };
+            })
+            .catch(err => showError(err.message || "Error starting task."));
+        });
+    }
+
+    function updateProgress(percentage, status) {
+        if (progressFill) progressFill.style.width = `${Math.round(percentage)}%`;
+        if (progressPercentage) progressPercentage.textContent = `${Math.round(percentage)}%`;
+        if (progressStatus) progressStatus.textContent = status;
+    }
+
+    function showError(message) {
+        if (progressContainer) { progressContainer.style.display = "none"; progressContainer.classList.remove('animated-in'); }
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Generate";
+        if (instructionsEl) instructionsEl.disabled = false;
+        if (audioInput) audioInput.disabled = false;
+        if (youtubeInput) youtubeInput.disabled = false;
+        if (errorMsg) { errorMsg.textContent = message; errorMsg.style.display = "block"; }
+    }
+});

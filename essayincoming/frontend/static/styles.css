@@ -1,518 +1,374 @@
-/* Custom Quill code block styling for ebooks */
-.ql-snow .ql-editor code, .ql-snow .ql-editor pre {
-    background-color: hsl(0, 0%, 50%);
-    border-radius: 3px;
-    color: hsl(0, 0%, 5%);
+/* ==========================
+   THEME VARIABLES
+========================== */
+:root {
+    --bg-main: hsl(240, 7%, 10%);
+    --bg-panel: hsl(240, 9%, 8%);
+    --bg-card: linear-gradient(180deg, hsl(0,0%,13%), hsl(0,0%,9%));
+    --border-soft: hsl(0, 0%, 18%);
+    --text-main: hsl(0, 0%, 95%);
+    --text-muted: hsl(0, 0%, 70%);
+    --accent: #6366f1;
+    --accent-soft: rgba(99,102,241,0.25);
 }
-/* ------------------------------
-   LAYOUT & SIDEBAR (INDEX PAGE)
------------------------------- */
+
+/* ==========================
+   GLOBAL
+========================== */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg-main);
+    color: var(--text-main);
+    font-family: "Inter", system-ui, sans-serif;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity .6s cubic-bezier(.4,0,.2,1),
+                transform .6s cubic-bezier(.4,0,.2,1);
+}
+
+body.animated-in {
+    opacity: 1;
+    transform: none;
+}
+
+/* ==========================
+   LAYOUT
+========================== */
 .container {
     display: flex;
     min-height: 100vh;
-    background: hsl(240, 7%, 10%);
-    position: relative;
+}
+
+/* ==========================
+   SIDEBAR
+========================== */
+.sidebar-toggle {
+    display: none;
 }
 .sidebar {
     width: 260px;
-    min-width: 160px;
-    max-width: 400px;
-    background: hsl(240, 9%, 8%);
-    color: hsl(0, 0%, 100%);
-    padding: 32px 18px;
-    border-right: none;
-    overflow: auto;
-    box-sizing: border-box;
+    background: var(--bg-panel);
+    padding: 24px 18px;
+    overflow-y: auto;
     position: relative;
 }
-.sidebar-resize-handle {
-    width: 6px;
-    cursor: ew-resize;
-    background: hsl(0, 0%, 5%);
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 2;
-    border-radius: 3px;
-    transition: background 0.2s;
+
+.sidebar h2 {
+    margin: 0 0 1rem;
+    font-size: 1.2rem;
 }
-.sidebar-resize-handle:hover {
-    background: hsl(0, 0%, 10%);
-}
+
 .ebook-list {
     list-style: none;
     padding: 0;
     margin: 0;
 }
+
 .ebook-list li {
-    padding: 10px 0;
-    border-bottom: 1px solid hsl(240, 13%, 26%);
-    color: hsl(0, 0%, 80%);
+    padding: 10px 12px;
+    margin-bottom: 6px;
+    border-radius: 8px;
+    background: hsl(240, 9%, 14%);
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: background .2s;
 }
+
+.ebook-list li:hover {
+    background: hsl(240, 9%, 18%);
+}
+/* ==========================
+   MAIN CONTENT
+========================== */
 .main-content {
     flex: 1;
-    padding: 40px 32px;
+    padding: 32px;
 }
 
-@media (max-width: 900px) {
-  .container {
-    flex-direction: column;
-  }
-  .sidebar {
-    width: 100%;
-    min-width: 0;
-    max-width: none;
-    border-right: none;
-    border-bottom: 1.5px solid hsl(240, 13%, 26%);
-  }
-  .sidebar-resize-handle {
-    display: none;
-  }
-  .main-content {
-    padding: 24px 8px;
-  }
+/* ==========================
+   UPLOAD CARD
+========================== */
+#upload-options {
+    max-width: 480px;
+    margin: 2.5rem auto;
+    padding: 2.2rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: 20px;
+    box-shadow:
+        0 20px 40px rgba(0,0,0,.45),
+        inset 0 1px 0 rgba(255,255,255,.04);
 }
 
-/* Thicker outline for input and textarea on focus */
-
-body {
-    font-family: "Inter", Helvetica, sans-serif;
+#upload-options h1 {
     text-align: center;
-    margin: 0;
-    padding: 0;
-    background: hsl(240, 7%, 10%);
-    color: hsl(0, 0%, 95%);
-    overflow: hidden; /* Disable main page scrolling */
+    font-size: 1.9rem;
+    margin-bottom: 1.6rem;
+    font-weight: 600;
 }
 
-/* Enable and style scrollbar for Quill editor */
-#quill-editor {
-    overflow-y: auto !important;
-    height: calc(100vh - 200px); /* Adjust 200px to match your header/footer/other content height */
-    min-height: 200px;
-    max-height: 100vh;
-}
-#quill-editor::-webkit-scrollbar {
-    width: 8px;
-    background: transparent;
-}
-#quill-editor::-webkit-scrollbar-thumb {
-    background: #888;
-    border-radius: 4px;
-}
-#quill-editor::-webkit-scrollbar-thumb:hover {
-    background: #555;
-}
-#quill-editor {
-    scrollbar-width: thin;
-    scrollbar-color: #888 transparent;
-}
-
-/* h1 color is now controlled by theme classes */
-
-
-/* ------------------------------
-   FILE UPLOAD + INPUT ELEMENTS
------------------------------- */
+/* ==========================
+   FORM ELEMENTS
+========================== */
 label {
-    color: hsl(0, 0%, 95%);
     display: block;
-    margin-top: 10px;
-    margin-bottom: 5px;
+    margin-top: 1rem;
+    margin-bottom: .35rem;
+    font-size: .95rem;
+    color: var(--text-muted);
 }
 
-label[for="audio_file"] {
-    color: hsl(0, 0%, 95%);
-}
-
-input[type="file"] {
-    display: none;
-}
-
-.custom-upload-btn {
-    display: inline-block;
-    padding: 10px 24px;
-    background: hsl(240, 13%, 26%);
-    color: hsl(0, 0%, 100%);
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 1em;
-    margin-bottom: 10px;
-    transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
-    box-shadow: 0 2px 8px hsl(240, 13%, 16%, 0.08);
-}
-
-.custom-upload-btn:hover, .custom-upload-btn:focus {
-    background: hsl(240, 13%, 36%);
-    box-shadow: 0 4px 16px hsl(240, 13%, 16%, 0.16);
-    transform: translateY(-2px) scale(1.03);
-}
-
- ------------------------------
-   YOUTUBE LINK SECTION
-
-label[for="youtube_url"] {
-    color: hsl(0, 0%, 95%);
-}
-
-input[type="url"] {
-    padding: 8px;
-    width: 60%;
-    max-width: 400px;
-    outline: 20px;
-    border-radius: 6px;
-    border: 1px solid hsl(0, 0%, 40%);
-    margin-bottom: 15px;
-    color: hsl(0, 0%, 95%);
-    font-family: "Inter", Helvetica, sans-serif;
-    background: hsl(0, 0%, 10%);
-
-}
-
-
-/* ------------------------------
-   DESCRIPTION / INSTRUCTIONS
------------------------------- */
-
-label[for="instructions"] {
-    color: hsl(0, 0%, 95%);
-}
-
+input[type="url"],
 textarea {
-    padding: 8px;
-    width: 60%;
-    max-width: 400px;
-    border-radius: 6px;
-    border: 1.5px solid hsl(240, 6%, 54%);
-    margin-bottom: 15px;
-    color: hsl(0, 0%, 95%);
-    font-family: "Inter", Helvetica, sans-serif;
-    background: hsl(0, 0%, 10%);
-
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 2px solid hsl(0,0%,15%);
+    background: hsl(0,0%,10%);
+    color: var(--text-main);
+    font-size: .95rem;
+    transition: border .2s, box-shadow .2s;
 }
 
-input:focus, textarea:focus {
+input::placeholder {
+    color: hsl(0,0%,55%);
 }
 
+input:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
 
-/* ------------------------------
-   GENERATE BUTTON
------------------------------- */
-
-button[type="submit"] {
-    color: hsl(0, 0%, 10%);
-    background-color: solid hsl(0, 0%, 10%);
-    border: 1px solid hsl(0, 0%, 0%);
-    border-radius: 6px;
-    padding: 8px 16px;
+/* ==========================
+   FILE UPLOAD
+========================== */
+.custom-upload-btn {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin-top: .3rem;
+    background: hsl(0,0%,15%);
+    color: white;
+    border-radius: 14px;
+    text-align: center;
     cursor: pointer;
-    margin-top: 10px;
-    transition: background-color 0.2s;
+    transition: background .2s, transform .1s;
 }
 
-button[type="submit"]:hover {
-    background: linear-gradient(0deg, hsl(0,0%,0%), hsl(0,0%,10%));
+.custom-upload-btn:hover {
+    background: hsl(0,0%,20%);
 }
 
-/* ------------------------------
-   CLEAR FILE BUTTON
------------------------------- */
-
-.file-input-wrapper {
-    display: inline-flex;
-    align-items: center;
-    position: relative;
+.custom-upload-btn:active {
+    transform: scale(.98);
 }
 
- .clear-file {
+.clear-file {
     background: none;
     border: none;
-    color: hsl(0, 0%, 0%);
-    font-size: 18px;
-    margin-left: 5px;
+    color: var(--text-muted);
+    font-size: 1.1rem;
     cursor: pointer;
-    padding: 0 5px;
-    line-height: 1;
-    opacity: 0.6;
-    transition: opacity 0.2s;
 }
 
-.clear-file:hover {
-    opacity: 1;
+/* ==========================
+   SUBMIT BUTTON
+========================== */
+#submit-btn {
+    width: 100%;
+    margin-top: 1rem;
+    padding: 14px;
+    border-radius: 16px;
+    border: none;
+    background: linear-gradient(90deg, #6366f1, #8b5cf6);
+    color: white;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 12px 30px rgba(99,102,241,.35);
+    transition: transform .1s, box-shadow .2s;
 }
 
+#submit-btn:active {
+    transform: scale(.97);
+}
 
-/* ------------------------------
-   PROGRESS BAR + GAME
------------------------------- */
-
+/* ==========================
+   PROGRESS BAR
+========================== */
 #progress-container {
-    margin: 20px auto;
-    max-width: 500px;
-    text-align: center;
+    margin-top: 1.5rem;
+    display: none;
 }
 
-#progress-container {
-    opacity: 0;
-    transform: translateY(30px);
-    transition: opacity 0.7s cubic-bezier(.4,0,.2,1), transform 0.7s cubic-bezier(.4,0,.2,1);
-}
-#progress-container.animated-in {
-    opacity: 1;
-    transform: none;
-}
-
- .progress-bar-wrapper {
-    background: hsl(0, 0%, 20%);
-    border-radius: 8px;
-    padding: 20px;
-    margin: 20px 0;
+.progress-bar-wrapper {
+    background: hsl(0,0%,15%);
+    padding: 16px;
+    border-radius: 14px;
 }
 
 .progress-bar {
-    background: hsl(0, 0%, 33%);
-    height: 20px;
-    border-radius: 10px;
+    height: 14px;
+    background: hsl(0,0%,25%);
+    border-radius: 999px;
     overflow: hidden;
-    margin-bottom: 10px;
 }
 
 .progress-fill {
-    background: hsl(0, 0%, 96%);
     height: 100%;
     width: 0%;
-    transition: width 0.3s ease;
+    background: linear-gradient(90deg, #6366f1, #8b5cf6);
+    transition: width .3s ease;
 }
 
- .progress-text {
-    color: hsl(0, 0%, 96%);
-    font-size: 14px;
-    line-height: 1.4;
+.progress-text {
+    margin-top: .5rem;
+    font-size: .85rem;
+    display: flex;
+    justify-content: space-between;
 }
 
-/* Center the Snake game Replay button */
-#snake-replay-btn {
-    display: block;
-    margin-left: auto;
-    margin-right: auto;
-}
-
-
-/* ------------------------------
-   DOWNLOAD / VIEWER STYLES
------------------------------- */
-
-/* --- Quill Editor Customization --- */
-.ql-toolbar {
-    background: hsl(240, 9%, 8%) !important;
-    border: 1.5px solid hsl(240, 13%, 26%) !important;
-    color: hsl(0, 0%, 95%) !important;
-    border-radius: 8px 8px 0 0 !important;
-    white-space: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
-}
-.ql-toolbar::-webkit-scrollbar {
-  height: 8px; /* horizontal scrollbar height */
-  background: transparent; /* track color */
-}
-.ql-toolbar::-webkit-scrollbar-thumb {
-  background: #888; /* thumb color */
-  border-radius: 4px;
-}
-.ql-toolbar::-webkit-scrollbar-thumb:hover {
-  background: #555; /* thumb hover color */
-}
-.ql-toolbar {
-  scrollbar-color: #888 transparent; /* thumb color, transparent track */
-  scrollbar-width: thin;
-}
-.ql-container {
-    background: hsl(240, 7%, 10%) !important;
-    color: hsl(0, 0%, 95%) !important;
-    border: 1.5px solid hsl(240, 13%, 26%) !important;
-    border-top: none !important;
-    border-radius: 0 0 8px 8px !important;
-    min-height: 400px !important;
-}
-.ql-editor {
-    background: transparent !important;
-    color: hsl(0, 0%, 95%) !important;
-    min-height: 350px !important;
-    font-size: 125% !important;
-    font-family: "Inter", Helvetica, Arial, sans-serif !important;
-}
-.ql-toolbar button,
-.ql-toolbar .ql-picker {
-    color: hsl(0, 0%, 95%) !important;
-    fill: hsl(0, 0%, 95%) !important;
-}
-.ql-toolbar .ql-picker-options {
-    background: hsl(240, 9%, 8%) !important;
-    color: hsl(0, 0%, 95%) !important;
-}
-.ql-toolbar .ql-picker-label {
-    color: hsl(0, 0%, 95%) !important;
-}
-.ql-toolbar .ql-stroke {
-    stroke: hsl(0, 0%, 95%) !important;
-}
-.ql-toolbar .ql-fill {
-    fill: hsl(0, 0%, 95%) !important;
-}
-    /*outline: 2px solid hsl(0, 0%, 0%);
-}*/
-
-.ebook-container {
-    text-align: left;
-    max-width: 950px;
-    width: 100%;
-    margin: 40px auto;
-    background: transparent;
-    /* color is now controlled by theme classes */
-    padding: 32px 16px;
+/* ==========================
+   EDITOR
+========================== */
+#quill-editor {
+    background: hsl(0,0%,10%);
+    border: 1px solid hsl(240,13%,26%);
     border-radius: 8px;
-    font-size: 1.2em;
-    /* box-shadow: 0 2px 16px rgba(0,0,0,0.2); */
+    min-height: 320px;
 }
 
-body.dark-mode, .ebook-container.dark-mode, .ebook-container.dark-mode * {
-    background: hsl(0, 0%, 0%) !important;
-    color: hsl(0, 0%, 100%) !important;
-    border-color: hsl(0, 0%, 13%) !important;
-}
-body.light-mode, .ebook-container.light-mode, .ebook-container.light-mode * {
-    background: hsl(0, 0%, 100%) !important;
-    color: hsl(0, 0%, 0%) !important;
-    border-color: hsl(0, 0%, 80%) !important;
+.ql-editor {
+    font-family: 'Inter', sans-serif;  /* Change to your preferred font */
+    color: hsl(0, 0%, 90%);                      /* Default text color */
+    font-size: 20px;                  /* Default font size */
+    line-height: 1.6;                 /* Line spacing */
+    letter-spacing: 0.5px;            /* Letter spacing */
+    /* Add more properties as needed, e.g., font-weight, text-align, etc. */
 }
 
-.ebook-container h1,
-.ebook-container h2,
-.ebook-container h3,
-.ebook-container h4,
-.ebook-container h5,
-.ebook-container h6 {
-    margin-top: 1em;
-    margin-bottom: 0.5em;
+.ql-toolbar {
+    background: var(--bg-panel) !important;
+    border: 1px solid hsl(240,13%,26%) !important;
+    border-radius: 8px 8px 0 0;
 }
 
-.ebook-container p {
-    margin-top: 0.4em;
-    margin-bottom: 0.4em;
-    line-height: 1.5;
-}
-
-.ebook-container h1 {
-    font-size: 1.8em;
-    font-weight: bold;
-    margin-top: 0.5em;
-    margin-bottom: 0.8em;
-    text-transform: none;
-}
-
-.ebook-container h2 {
-    font-size: 1.4em;
-    font-weight: bold;
-    margin-top: 1.3em;
-    margin-bottom: 0.6em;
-    text-transform: none;
-}
-
-.ebook-container h3 {
-    font-size: 1.2em;
-    font-weight: bold;
-    margin-top: 1.1em;
-    margin-bottom: 0.5em;
-    text-transform: none;
-}
-
-.ebook-container strong,
-.ebook-container b {
-    font-weight: bold;
-}
-
-body.dark-mode pre, body.dark-mode code {
-    background: hsl(0, 0%, 13%);
-    color: hsl(0, 0%, 93%);
-}
-body.light-mode pre, body.light-mode code {
-    background: hsl(0, 0%, 96%);
-    color: hsl(0, 0%, 13%);
-}
-
-.ebook-container em,
-.ebook-container i {
-    font-style: italic;
-}
-
-.ebook-container ul,
-.ebook-container ol {
-    margin: 0.8em 0;
-    padding-left: 2em;
-}
-
-.ebook-container li {
-    margin: 0.3em 0;
-    line-height: 1.4;
-}
-
-.ebook-container ul li {
-    list-style-type: disc;
-}
-
-.ebook-container ol li {
-    list-style-type: decimal;
+.ql-container {
+    border: 1px solid hsl(240,13%,26%) !important;
+    border-top: none !important;
+    border-radius: 0 0 8px 8px;
 }
 
 
-/* ------------------------------
-   RESPONSIVE DESIGN
------------------------------- */
+/* ==========================
+   TinyMCE
+========================== */
 
-@media (max-width: 600px) {
-    .ql-snow .ql-editor {
-        font-size: 0.92em !important;
+.tox-tinymce {
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.tox .tox-edit-area__iframe {
+    border: none !important;
+}
+
+.tox-tinymce {
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    height: 90vh !important;
+
+}
+
+.tox .tox-edit-area__iframe {
+    background: transparent !important;
+}
+
+.tox .tox-toolbar,
+.tox .tox-toolbar__primary {
+    border: none !important;
+}
+
+/* ==========================
+   MOBILE
+========================== */
+@media (max-width: 700px) {
+    .container {
+        flex-direction: column;
+        height: 100%;
     }
-    .icon-btn, .pdf-btn-wrapper, #toggle-theme-btn {
-        height: 3.2em !important;
-        min-width: 3.2em !important;
-        padding: 0 16px !important;
-        border-radius: 16px !important;
-        font-size: 1.5em !important;
-        touch-action: manipulation;
+
+    #upload-options {
+        margin: 3rem auto;
+        padding: 1.5rem;
     }
-    .icon-btn svg {
-        width: 2.4em !important;
-        height: 2.4em !important;
+
+    .sidebar-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        width: 44px;
+        height: 44px;
+        background: #111;
+        color: #fff;
+        border-radius: 6px;
+        z-index: 1000;
+        cursor: pointer;
+        font-size: 1.4rem; /* arrow bigger */
+        transition: transform 0.3s ease;
     }
-    body {
-        padding: 8px;
-        font-size: 19px;
+
+    .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        height: 100vh;
+        transform: translateX(-100%);
+        transition: transform .3s ease;
+        z-index: 100;
     }
-    h1 {
-        font-size: 1.5em;
+
+    .sidebar.open {
+        transform: translateX(0);
     }
-    input[type="file"],
-    input[type="url"],
-    textarea {
-        width: 95%;
-        max-width: 98vw;
-        font-size: 1em;
+
+    .main-content {
+        height: var(--vh);
+        padding: 20px;
     }
-    body .ebook-container {
-        padding: 10px 5px;
-        font-size: 20px !important;
+    .tox-tinymce {
+        height: 80vh !important;
     }
-    button[type="submit"] {
+
+    #ebook-editor-textarea {
+        min-height: calc(100vh - 100px); /* Adjust 100px for header/buttons if needed */
+        max-height: calc(100vh - 100px);
         width: 100%;
-        font-size: 1em;
+        border: none; /* optional: remove border */
+        padding: 0.5rem;
+        box-sizing: border-box;
+    }
+    #ebook-editor {
+        margin: 0;
+        max-width: 100%;
     }
 
-    /* Move progress bar higher on mobile */
-    #progress-container {
-        margin-top: 50px !important;
+    #sidebar-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.5);
+        display: none;
+        z-index: 90;
     }
+
 }
