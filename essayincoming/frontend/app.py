@@ -1,12 +1,5 @@
 from flask_login import login_required, current_user
 from .models import Ebook
-
-
-
-
-# Place this after app and db are initialized
-# ...existing code...
-# Add this route after app and db are set up
 import os, sys
 
 print("=== DEBUG PATH INFO ===")
