@@ -1,5 +1,5 @@
 from flask_login import login_required, current_user
-from models import Ebook
+from .models import Ebook
 
 
 
@@ -16,7 +16,7 @@ print("FILES IN APP DIRECTORY:", os.listdir(os.path.dirname(__file__)))
 print("PYTHON SEARCH PATH:", sys.path)
 print("=== END DEBUG ===")
 
-from models import db, User as BaseUser
+from .models import db, User as BaseUser
 print("✅ Successfully imported models.py and loaded db, User.")
 from dotenv import load_dotenv
 from pathlib import Path
