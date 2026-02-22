@@ -39,6 +39,19 @@ document.addEventListener('DOMContentLoaded', function() {
         toolbar: 'sidebarToggle | undo redo | bold italic underline | bullist numlist | alignleft aligncenter alignright | link image | code',
         content_style: `
             body { background: #111; color: #eee; margin: 0; padding: 20px; font-size: 16px; line-height: 1.6; }
+              /* Firefox */
+            html { scrollbar-width: thin; scrollbar-color: #4b5563 hsl(0,0%,7.5%); }
+
+            /* Chrome/Edge/Safari */
+            ::-webkit-scrollbar { width: 10px; }
+            ::-webkit-scrollbar-track { background: #111827; }
+            ::-webkit-scrollbar-thumb {
+                background: #4b5563;
+                border-radius: 999px;
+                border: 2px solid #111827;
+            }
+            ::-webkit-scrollbar-thumb:hover { background: #6b7280; }
+
         `,
         autoresize_bottom_margin: 20,
         height: '100vh',
@@ -94,7 +107,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function updateFloatingToggle() {
         if (!sidebarToggle) return;
         // Show toggle only if sidebar is closed and we are on form page
-        if (!sidebar.classList.contains('open') && uploadOptions.style.display !== 'none') {
+        if (window.innerWidth <= 700 && !sidebar.classList.contains('open') && uploadOptions.style.display !== 'none') {
             sidebarToggle.style.display = 'flex';
         } else {
             sidebarToggle.style.display = 'none';
