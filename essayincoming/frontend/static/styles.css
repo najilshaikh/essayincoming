@@ -12,6 +12,8 @@
     --accent-soft: rgba(99,102,241,0.25);
 }
 
+
+
 /* ==========================
    GLOBAL
 ========================== */
@@ -35,6 +37,10 @@ body.animated-in {
     transform: none;
 }
 
+button, input, select, textarea {
+  font: inherit;
+}
+
 /* ==========================
    LAYOUT
 ========================== */
@@ -50,11 +56,14 @@ body.animated-in {
     display: none;
 }
 .sidebar {
+    height: 100vh;
     width: 260px;
     background: var(--bg-panel);
     padding: 24px 18px;
-    overflow-y: auto;
+    overflow: hidden;
     position: relative;
+    display: flex;
+    flex-direction: column;
 }
 
 .sidebar h2 {
@@ -62,10 +71,35 @@ body.animated-in {
     font-size: 1.2rem;
 }
 
+.sidebar-header, .sidebar-footer {
+    flex-shrink: 0;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    margin: flex;
+    flex-direction: column;
+}
+
+#profile-button {
+    font-size:1.0em;
+    padding:0.2em 0.6em;
+    cursor:pointer;
+    background:#374151;
+    color:#fff;
+    border:none;
+    border-radius:6px;
+    margin-top: 1rem;
+}
+
+
 .ebook-list {
+    flex: 1;
     list-style: none;
     padding: 0;
     margin: 0;
+    overflow-y: auto;
+    min-height: 0;
 }
 
 .ebook-list li {
@@ -81,6 +115,159 @@ body.animated-in {
 .ebook-list li:hover {
     background: hsl(240, 9%, 18%);
 }
+
+.ebook-list-wrap {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+}
+
+
+/*============
+Profile form
+============*/
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.55);
+  display: none;
+  font-family: "Inter", system-ui, sans-serif;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+.overlay.open { display: flex; }
+
+.settings-modal {
+  width: min(820px, 92vw);
+  max-height: 88vh;
+  overflow: hidden;
+  border: 1px solid hsl(0,0%,22%);
+  border-radius: 16px;
+  background: hsl(0,0%,9%);
+}
+
+.settings-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  border-bottom: 1px solid hsl(0,0%,20%);
+}
+.settings-close {
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.settings-layout { display: grid; grid-template-columns: 180px 1fr; min-height: max-content; }
+.settings-tabs {
+  border-right: 1px solid hsl(0,0%,20%);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.settings-tab {
+  background: transparent;
+  border: 1px solid transparent;
+  color: hsl(0,0%,80%);
+  padding: 10px;
+  border-radius: 10px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.settings-tab-is-active {
+  background: transparent;
+  border: 1px solid transparent;
+  color: hsl(0,0%,80%);
+  padding: 10px;
+  border-radius: 10px;
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.settings-tab.is-active {
+  background: hsl(240, 9%, 16%);
+  border-color: hsl(240, 9%, 24%);
+  color: #fff;
+}
+
+.settings-content { padding: 18px; overflow: auto; }
+.settings-panel { display: none; }
+.settings-panel.is-active { display: block; }
+
+.settings-panel label { margin-top: 10px; display: block; }
+.settings-panel input[type="text"],
+.settings-panel input[type="email"],
+.settings-panel input[type="password"] {
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid hsl(0,0%,24%);
+  background: hsl(0,0%,12%);
+  color: #fff;
+}
+.settings-panel button {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid hsl(240, 100%, 75%);
+  background: hsl(240, 100%, 100%);
+  color: hsl(0, 0%, 0%);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.settings-panel button:hover {
+  background: hsl(240, 100%, 75%);
+}
+
+.settings-signout-button {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid hsl(0, 50%, 45%);
+  background: hsl(0, 48%, 16%);
+  color: hsl(0, 100%, 90%);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.settings-signout-button:hover {
+  background: hsl(0, 50%, 20%);
+}
+
+.settings-panel[data-panel="profile"].is-active {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.settings-panel[data-panel="security"].is-active {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.settings-actions {
+  margin-top: auto;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+
 /* ==========================
    MAIN CONTENT
 ========================== */
@@ -296,10 +483,21 @@ textarea:focus {
     border: none !important;
 }
 
+@media (min-width: 701px) {
+    .tox .tox-tbtn[aria-label="Show sidebar"],
+    .tox .tox-tbtn[title="Show sidebar"] {
+        display: none !important;
+    }
+}
+
 /* ==========================
    MOBILE
 ========================== */
 @media (max-width: 700px) {
+    body.sidebar-open {
+        overflow: hidden;
+    }
+
     .container {
         flex-direction: column;
         height: 100%;
@@ -332,10 +530,23 @@ textarea:focus {
         position: fixed;
         left: 0;
         top: 0;
-        height: 100vh;
+        height: 100dvh;
+        min-height: 100svh;
+        padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
         transform: translateX(-100%);
         transition: transform .3s ease;
         z-index: 100;
+        overflow: hidden;
+        display: flex;
+    }
+
+    .settings-layout { grid-template-columns: 1fr; }
+    .settings-tabs { 
+        border-right: 0; 
+        border-bottom: 1px solid hsl(0,0%,20%); 
+        flex-direction: row; 
+        height: max-content;
+        flex: 1;
     }
 
     .sidebar.open {

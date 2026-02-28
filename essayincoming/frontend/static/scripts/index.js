@@ -8,6 +8,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // ----- Element references -----
     const form           = document.getElementById('upload-form');
+    const profileBtn = document.getElementById('profile-button');
+    const overlay = document.getElementById('overlay');
+    const closeBtn = document.getElementById('settings-close');
+    const tabs = document.querySelectorAll('.settings-tab');
+    const panels = document.querySelectorAll('.settings-panel');
     const submitBtn      = document.getElementById('submit-btn');
     const audioInput     = document.getElementById('audio_file');
     const youtubeInput   = document.getElementById('youtube_url');
@@ -90,6 +95,42 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
     });
+
+//profile/settings tab in sidebar
+
+
+    function openSettings() {
+        if (!overlay) return;
+        overlay.classList.add('open');
+        overlay.setAttribute('aria-hidden', 'false');
+    }
+    function closeSettings() {
+        if (!overlay) return;
+        overlay.classList.remove('open');
+        overlay.setAttribute('aria-hidden', 'true');
+    }
+
+    profileBtn?.addEventListener('click', openSettings);
+    closeBtn?.addEventListener('click', closeSettings);
+
+    overlay?.addEventListener('click', (e) => {
+        if (e.target === overlay) closeSettings();
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeSettings();
+    });
+
+    tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+            const target = tab.dataset.tab;
+            tabs.forEach(t => t.classList.remove('is-active'));
+            panels.forEach(p => p.classList.remove('is-active'));
+            tab.classList.add('is-active');
+            document.querySelector(`.settings-panel[data-panel="${target}"]`)?.classList.add('is-active');
+        });
+    });
+
 
     // ----- Floating sidebar toggle -----
     function openSidebar() {

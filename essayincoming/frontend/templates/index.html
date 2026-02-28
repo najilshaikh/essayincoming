@@ -40,14 +40,20 @@
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
     <div class="container">
         <aside class="sidebar" id="sidebar">
-            <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div class="sidebar-header" style="display:flex;align-items:center;justify-content:space-between;">
                 <h2 style="margin-top:0; color:hsl(0,0%,100%); font-size:1.3em;">My Notes</h2>
                 <button id="add-ebook-btn" title="Add new eBook" style="font-size:1.5em;padding:0.2em 0.6em;margin-left:8px;cursor:pointer;background:#374151;color:#fff;border:none;border-radius:6px; margin-bottom:1rem;">＋</button>
             </div>
-            <ul class="ebook-list">
-                <!-- Populated dynamically -->
-            </ul>
+            <div class="ebook-list-wrap">
+                <ul class="ebook-list">
+                    <!-- Populated dynamically -->
+                </ul>
+            </div>
             <div class="sidebar-resize-handle"></div>
+            <div class="sidebar-footer">
+                <button class="profile-button" id="profile-button" title="Profile">Profile</button>
+            </div>
+
         </aside>
 
         <main class="main-content">
@@ -96,13 +102,57 @@
 
                 <div id="error-message" style="display:none;color:#fecaca;font-weight:bold;margin-top:20px;"></div>
             </div>
-
+            
             <div id="ebook-editor" style="display:none; margin-top: 8px; max-width: 70rem;">
             <!--div id="quill-editor" style="min-height: 320px; background: hsl(0, 0%, 10%); color: hsl(0, 0%, 90%); margin-bottom: 16px;"></div-->
             <textarea id="ebook-editor-textarea"></textarea>
                 <!--button id="save-ebook" style="margin-bottom:16px;">SAVE</button-->
             </div>
+            <div id="overlay" class="overlay" aread-hidden="true">
+                <div class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+                    <div class="settings-header">
+                        <h2 id="settings-title">Account Settings</h2>
+                        <button type="button" id="settings-close" class="settings-close">&times;</button>
+                    </div>
+                    <div class="settings-layout">
+                        <nav class="settings-tabs">
+                            <button type="button" class="settings-tab is-active" data-tab="profile">Profile</button>
+                            <button type="button" class="settings-tab" data-tab="security">Security</button>
+                            <!--button type="button" class="settings-tab" data-tab="preferences">Preferences</button-->
+                        </nav>
+                        <div class="settings-content">
+                            <form class="settings-panel is-active" data-panel="profile">
+                                <label>Display name</label>
+                                <input type="text" placeholder="Your name" />
+                                <label>Email</label>
+                                <input type="email" placeholder="you@example.com" />
+                                <div class="settings-actions">
+                                    <button type="submit">Save Profile</button>
+                                    <a href="/logout" class="settings-signout-button">Sign out</a>
+                                </div>
+                            </form>
+                            <form class="settings-panel" data-panel="security">
+                                <label>Current password</label>
+                                <input type="password" />
+                                <label>New password</label>
+                                <input type="password" />
+                                <label>Confirm new password</label>
+                                <input type="password" />
+                                <div class="settings-actions">
+                                    <button type="submit">Update Password</button>
+                                </div>
+                            </form> 
+                            <form class="settings-panel" data-panel="preferences">
+                                <label><input type="checkbox" checked /> Email updates</label>
+                                <label><input type="checkbox" checked /> Weekly digest</label>
+                                <button type="submit">Save Preferences</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </main>
     </div>
     <script src="{{ url_for('static', filename='scripts/index.js') }}" defer></script>
 </html>
+
