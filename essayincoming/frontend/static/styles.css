@@ -98,8 +98,27 @@ button, input, select, textarea {
     list-style: none;
     padding: 0;
     margin: 0;
-    overflow-y: auto;
     min-height: 0;
+    margin-right: 5px;
+}
+
+.ebook-list-wrap::-webkit-scrollbar {
+    width: 10px;
+    margin-left: 5px;
+}
+
+.ebook-list-wrap::-webkit-scrollbar-track {
+    background: #111827;
+}
+
+.ebook-list-wrap::-webkit-scrollbar-thumb {
+    background: #4b5563;
+    border-radius: 999px;
+    border: 2px solid #111827;
+}
+
+.ebook-list-wrap::-webkit-scrollbar-thumb:hover {
+    background: #6b7280;
 }
 
 .ebook-list li {
@@ -120,6 +139,9 @@ button, input, select, textarea {
     flex: 1;
     min-height: 0;
     display: flex;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #4b5563 hsl(0,0%,7.5%);
 }
 
 
