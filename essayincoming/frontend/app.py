@@ -77,6 +77,7 @@ import resend
 from itsdangerous import URLSafeTimedSerializer
 import yt_dlp
 from sqlalchemy import inspect, text
+from sqlalchemy.exc import ProgrammingError
 
 try:
     import stripe
@@ -130,16 +131,26 @@ def ensure_schema_updates():
     engine = db.engine
     inspector = inspect(engine)
     user_columns = {c["name"] for c in inspector.get_columns("user")}
+    quoted_user_table = engine.dialect.identifier_preparer.quote("user")
+    datetime_type = "TIMESTAMP" if engine.dialect.name == "postgresql" else "DATETIME"
+    boolean_default = "FALSE" if engine.dialect.name == "postgresql" else "0"
+
+    def add_user_column(column_name, definition):
+        if column_name in user_columns:
+            return
+        try:
+            conn.execute(text(f"ALTER TABLE {quoted_user_table} ADD COLUMN {column_name} {definition}"))
+            user_columns.add(column_name)
+        except ProgrammingError as exc:
+            # Another worker may have applied the same schema change during startup.
+            if "already exists" not in str(exc).lower():
+                raise
 
     with engine.begin() as conn:
-        if "is_premium" not in user_columns:
-            conn.execute(text("ALTER TABLE user ADD COLUMN is_premium BOOLEAN DEFAULT 0"))
-        if "subscription_expires_at" not in user_columns:
-            conn.execute(text("ALTER TABLE user ADD COLUMN subscription_expires_at DATETIME"))
-        if "stripe_customer_id" not in user_columns:
-            conn.execute(text("ALTER TABLE user ADD COLUMN stripe_customer_id VARCHAR(255)"))
-        if "stripe_subscription_id" not in user_columns:
-            conn.execute(text("ALTER TABLE user ADD COLUMN stripe_subscription_id VARCHAR(255)"))
+        add_user_column("is_premium", f"BOOLEAN DEFAULT {boolean_default}")
+        add_user_column("subscription_expires_at", datetime_type)
+        add_user_column("stripe_customer_id", "VARCHAR(255)")
+        add_user_column("stripe_subscription_id", "VARCHAR(255)")
 
 
 with app.app_context():
