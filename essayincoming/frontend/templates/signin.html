@@ -38,6 +38,10 @@
                   <button type="button" onclick="togglePassword('password', this)" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; color:#aaa; cursor:pointer; font-size:1.1em;">Show</button>
                 </div>
             </div>
+            <label style="display:flex; align-items:center; gap:0.55rem; margin:0.35rem 0 1rem; color:#ddd; font-size:0.98rem;">
+                <input type="checkbox" name="remember" value="on">
+                Keep me signed in on this device
+            </label>
             <a href="{{ url_for('forgot_password') }}" style="font-size:0.98rem; color:#fff; text-decoration:underline;">Forgot your password?</a>
             <button type="submit">Login</button>
         </form>

@@ -52,8 +52,31 @@ button, input, select, textarea {
 /* ==========================
    SIDEBAR
 ========================== */
+#add-ebook-btn {
+    font-size:1.5em;
+    padding:0.2em 0.5em 0.3em 0.5em;
+    margin-left:8px;
+    cursor:pointer;
+    background:transparent;
+    color:#fff;
+    border: transparent;
+    border-radius:7.5px;
+    margin-bottom:1rem;
+}
+
+#add-ebook-btn:hover {
+    background: hsl(0, 0%, 10%)
+}
+
+
 .sidebar-toggle {
     display: none;
+}
+.toggle-label {
+    margin-left: 1em;
+    font-family: 'JetBrains Mono', Courier, monospace;
+    font-size: 0.75rem;   /* smaller text */
+    color: white;
 }
 .sidebar {
     height: 100vh;
@@ -90,6 +113,10 @@ button, input, select, textarea {
     border:none;
     border-radius:6px;
     margin-top: 1rem;
+    border: solid 2px hsl(0, 0%, 0%);
+}
+#profile-button:hover {
+    border: solid 2px hsl(0, 0%, 30%);
 }
 
 
@@ -129,10 +156,12 @@ button, input, select, textarea {
     cursor: pointer;
     font-size: 0.95rem;
     transition: background .2s;
+    border: solid 2px hsl(240, 9%, 14%);
 }
 
 .ebook-list li:hover {
     background: hsl(240, 9%, 18%);
+    border: solid 2px hsl(0, 0%, 30%);
 }
 
 .ebook-list-wrap {
@@ -395,15 +424,17 @@ textarea:focus {
     padding: 14px;
     border-radius: 16px;
     border: none;
-    background: linear-gradient(90deg, #6366f1, #8b5cf6);
-    color: white;
+    background: linear-gradient(90deg, hsl(110,50%,50%), hsl(150,50%,50%));
+    color: rgb(0, 0, 0);
     font-weight: 600;
     font-size: 1rem;
     cursor: pointer;
-    box-shadow: 0 12px 30px rgba(99,102,241,.35);
+    box-shadow: 0 0px 7.5px hsl(99,102%,41%);
     transition: transform .1s, box-shadow .2s;
 }
-
+#submit-btn:hover {
+    box-shadow: 0 0px 15px hsl(99,102%,41%);
+}
 #submit-btn:active {
     transform: scale(.97);
 }
@@ -493,6 +524,7 @@ textarea:focus {
     box-shadow: none !important;
     background: transparent !important;
     height: 90vh !important;
+    background-color: black;
 
 }
 
@@ -503,6 +535,10 @@ textarea:focus {
 .tox .tox-toolbar,
 .tox .tox-toolbar__primary {
     border: none !important;
+}
+
+.tox:not(.tox-tinymce-inline) .tox-editor-header {
+    background: black;
 }
 
 @media (min-width: 701px) {
@@ -531,21 +567,24 @@ textarea:focus {
     }
 
     .sidebar-toggle {
+        background: var(--bg-main);
         display: flex;
         align-items: center;
         justify-content: center;
+        gap: 4px;
+        padding: 4px 8px;
         position: fixed;
         top: 16px;
         left: 16px;
-        width: 44px;
+        width: max-content;
         height: 44px;
-        background: #111;
         color: #fff;
         border-radius: 6px;
         z-index: 1000;
         cursor: pointer;
-        font-size: 1.4rem; /* arrow bigger */
+        font-size: 1.5rem; /* arrow bigger */
         transition: transform 0.3s ease;
+        white-space: nowrap;
     }
 
     .sidebar {

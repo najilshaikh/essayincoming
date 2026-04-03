@@ -24,6 +24,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const progressFill       = document.getElementById('progress-fill');
     const progressPercentage = document.getElementById('progress-percentage');
     const progressStatus     = document.getElementById('progress-status');
+    const planNameEl = document.getElementById('plan-name');
+    const planUsageEl = document.getElementById('plan-usage');
+    const upgradeLink = document.getElementById('upgrade-link');
 
     const uploadOptions = document.getElementById('upload-options');
     const ebookEditor   = document.getElementById('ebook-editor');
@@ -333,6 +336,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // ----- Initial state -----
     fetchEbooks();
+    fetchSubscriptionStatus();
     showUploadOptions();
 
     function showUploadOptions() {
@@ -379,7 +383,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
             updateProgress(0, "Starting...");
 
-            fetch('/', { method: 'POST', body: formData })
+            fetch('/dashboard', { method: 'POST', body: formData })
             .then(res => res.json())
             .then(data => {
                 if (data.error) throw new Error(data.error);
@@ -421,6 +425,34 @@ document.addEventListener('DOMContentLoaded', function() {
         if (progressFill) progressFill.style.width = `${Math.round(percentage)}%`;
         if (progressPercentage) progressPercentage.textContent = `${Math.round(percentage)}%`;
         if (progressStatus) progressStatus.textContent = status;
+    }
+
+    function fetchSubscriptionStatus() {
+        fetch('/api/subscription-status')
+            .then(res => {
+                if (!res.ok) throw new Error('Unable to load plan status');
+                return res.json();
+            })
+            .then(data => {
+                if (planNameEl) {
+                    planNameEl.value = data.is_premium ? 'Premium' : 'Free';
+                }
+                if (planUsageEl) {
+                    if (data.is_premium) {
+                        planUsageEl.value = `${data.monthly_used} this month (unlimited)`;
+                    } else {
+                        planUsageEl.value = `${data.monthly_used} / ${data.monthly_limit}`;
+                    }
+                }
+                if (upgradeLink && data.is_premium) {
+                    upgradeLink.textContent = 'Manage Premium';
+                }
+            })
+            .catch(() => {
+                if (planUsageEl) {
+                    planUsageEl.value = 'Unavailable';
+                }
+            });
     }
 
     function showError(message) {

@@ -9,32 +9,42 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Doto:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="../static/hero.css">
 
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
     <meta name="google-site-verification" content="Gbc6A6HAgz27Mj_ivAsw3c1V4IqDb3RVGIMo_TBhx7g" />
 </head>
 <body>
-    <header>
-        <a href="#" class="logo">
-            <span class="logo-icon"><img src="{{ url_for('static', filename='favicon.png') }}" alt="essayincoming logo" style="width:32px;height:32px;vertical-align:middle;"></span>
-            essayincoming
-        </a>
-        <nav>
-            <!--a href="#about">About</a-->
-            <!--a href="#pricing">Pricing</a-->
-            <!--a href="#blog">Blog</a-->
-        </nav>
-        <div class="header-actions">
-            <a href="/login" class="btn">Login</a>
-            <!--a href="#get-started" class="get-started">Get started</a-->
-        </div>
+    <header class="header container">
+            <a href="{{ url_for('home') }}" class="logo">
+                <span class="logo-icon"><img src="{{ url_for('static', filename='favicon.png') }}" alt="essayincoming logo" style="width:32px;height:32px;vertical-align:middle;"></span>
+                essayincoming
+            </a>
+            <nav>
+                <!--a href="#about">About</a-->
+                <!--a href="#pricing">Pricing</a-->
+                <!--a href="#blog">Blog</a-->
+            </nav>
+            <div class="header-actions">
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('dashboard') }}" class="login-btn">Dashboard</a>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="login-btn">Login</a>
+                {% endif %}
+                <!--a href="#get-started" class="get-started">Get started</a-->
+            </div>
     </header>
     <main>
         <section class="hero">
-            <h1 class="hero-title">Turn your lectures into study notes</h1>
-            <p class="hero-desc">Upload audio or paste a link and get clean, organised study notes you can actually use.</p>
-            <a href="/signup" class="get-started">Get started</a>
+            <h1 class="hero-title">Hear everything, miss nothing.</h1>
+            <p class="hero-desc">Stop choosing between paying attention in class and writing everything down.</p>
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('dashboard') }}" class="get-started">Go to dashboard</a>
+            {% else %}
+            <a href="{{ url_for('signup') }}" class="get-started">Get started</a>
+            {% endif %}
         </section>
         <!--section class="hero-demo">
             <div class="demo-audio">

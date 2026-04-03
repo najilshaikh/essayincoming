@@ -1,6 +1,8 @@
 from flask_login import login_required, current_user
-from .models import Ebook
+from .models import Ebook, ProcessingUsage
 import os, sys
+import subprocess
+from datetime import UTC, datetime, timedelta
 
 print("=== DEBUG PATH INFO ===")
 print("WORKING DIRECTORY:", os.getcwd())
@@ -53,7 +55,6 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 #print("🐍 Running with:", sys.executable)
 #print("🔢 Python version:", sys.version)
 from flask import Flask, render_template, request, Response, jsonify, redirect, url_for, flash
-import markdown
 import json
 
 import redis
@@ -74,9 +75,27 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, login_user, logout_user, login_required, UserMixin, current_user
 import resend
 from itsdangerous import URLSafeTimedSerializer
+import yt_dlp
+from sqlalchemy import inspect, text
+
+try:
+    import stripe
+except Exception:
+    stripe = None
 
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "dev-secret-key")
+cookie_secure = os.getenv("COOKIE_SECURE", "").lower() in {"1", "true", "yes"}
+remember_days = int(os.getenv("REMEMBER_COOKIE_DAYS", "30"))
+app.config.update(
+    REMEMBER_COOKIE_DURATION=timedelta(days=remember_days),
+    REMEMBER_COOKIE_HTTPONLY=True,
+    REMEMBER_COOKIE_SECURE=cookie_secure,
+    REMEMBER_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SECURE=cookie_secure,
+    SESSION_COOKIE_SAMESITE="Lax",
+)
 db_url = os.getenv('DATABASE_URL')
 if db_url:
     # Ensure compatibility with SQLAlchemy if using postgres://
@@ -94,16 +113,240 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db.init_app(app)
 
+FREE_MONTHLY_LIMIT = 15
+FREE_MAX_DURATION_SECONDS = 60 * 60
+
+STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "").strip()
+STRIPE_PUBLISHABLE_KEY = os.getenv("STRIPE_PUBLISHABLE_KEY", "").strip()
+STRIPE_PRICE_ID = os.getenv("STRIPE_PRICE_ID", "").strip()
+STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "").strip()
+
+if stripe and STRIPE_SECRET_KEY:
+    stripe.api_key = STRIPE_SECRET_KEY
+
+
+def ensure_schema_updates():
+    db.create_all()
+    engine = db.engine
+    inspector = inspect(engine)
+    user_columns = {c["name"] for c in inspector.get_columns("user")}
+
+    with engine.begin() as conn:
+        if "is_premium" not in user_columns:
+            conn.execute(text("ALTER TABLE user ADD COLUMN is_premium BOOLEAN DEFAULT 0"))
+        if "subscription_expires_at" not in user_columns:
+            conn.execute(text("ALTER TABLE user ADD COLUMN subscription_expires_at DATETIME"))
+        if "stripe_customer_id" not in user_columns:
+            conn.execute(text("ALTER TABLE user ADD COLUMN stripe_customer_id VARCHAR(255)"))
+        if "stripe_subscription_id" not in user_columns:
+            conn.execute(text("ALTER TABLE user ADD COLUMN stripe_subscription_id VARCHAR(255)"))
+
+
+with app.app_context():
+    ensure_schema_updates()
+
 
 # Update User model to inherit UserMixin
 class User(BaseUser, UserMixin):
     pass
 
-# Add this route after app and db are set up
 @app.route('/create_db')
 def create_db():
-    db.create_all()
+    ensure_schema_updates()
     return 'Database tables created!'
+
+
+def month_window_utc():
+    now = datetime.now(UTC)
+    month_start = datetime(now.year, now.month, 1)
+    if now.month == 12:
+        next_month_start = datetime(now.year + 1, 1, 1)
+    else:
+        next_month_start = datetime(now.year, now.month + 1, 1)
+    return month_start, next_month_start
+
+
+def monthly_usage_count(user_id):
+    month_start, next_month_start = month_window_utc()
+    return ProcessingUsage.query.filter(
+        ProcessingUsage.user_id == user_id,
+        ProcessingUsage.created_at >= month_start,
+        ProcessingUsage.created_at < next_month_start,
+    ).count()
+
+
+def ffprobe_duration_seconds(filepath):
+    try:
+        probe = subprocess.run(
+            ["ffprobe", "-v", "quiet", "-show_entries", "format=duration", "-of", "csv=p=0", filepath],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return int(float(probe.stdout.strip()))
+    except Exception:
+        return None
+
+
+def youtube_duration_seconds(youtube_url):
+    try:
+        with yt_dlp.YoutubeDL({"quiet": True, "no_warnings": True}) as ydl:
+            info = ydl.extract_info(youtube_url, download=False)
+            duration = info.get("duration")
+            if duration is None:
+                return None
+            return int(duration)
+    except Exception:
+        return None
+
+
+def enforce_plan_limits(user, source_type, duration_seconds):
+    if user.has_active_premium():
+        return None
+
+    if duration_seconds is None:
+        return "Could not verify media duration. Free plan requires files/videos under 60 minutes."
+
+    if duration_seconds > FREE_MAX_DURATION_SECONDS:
+        return "Free plan allows up to 60 minutes per file/video. Upgrade to Premium for longer media."
+
+    used_this_month = monthly_usage_count(user.id)
+    if used_this_month >= FREE_MONTHLY_LIMIT:
+        return "Free plan limit reached: 15 uploads/videos this month. Upgrade to Premium for unlimited usage."
+
+    return None
+
+
+def sync_user_subscription_from_stripe_subscription(subscription):
+    customer_id = subscription.get("customer")
+    if not customer_id:
+        return
+
+    user = User.query.filter_by(stripe_customer_id=customer_id).first()
+    if not user:
+        return
+
+    status = subscription.get("status")
+    period_end_ts = subscription.get("current_period_end")
+    expires_at = datetime.utcfromtimestamp(period_end_ts) if period_end_ts else None
+    user.stripe_subscription_id = subscription.get("id")
+    user.subscription_expires_at = expires_at
+    user.is_premium = status in {"active", "trialing", "past_due"}
+    db.session.commit()
+
+
+@app.route("/upgrade")
+@login_required
+def upgrade():
+    return render_template(
+        "upgrade.html",
+        stripe_publishable_key=STRIPE_PUBLISHABLE_KEY,
+        stripe_price_id=STRIPE_PRICE_ID,
+        is_premium=current_user.has_active_premium(),
+        can_manage_billing=bool(current_user.stripe_customer_id),
+    )
+
+
+@app.route("/api/subscription-status", methods=["GET"])
+@login_required
+def subscription_status():
+    used_this_month = monthly_usage_count(current_user.id)
+    return jsonify(
+        {
+            "is_premium": current_user.has_active_premium(),
+            "monthly_used": used_this_month,
+            "monthly_limit": None if current_user.has_active_premium() else FREE_MONTHLY_LIMIT,
+            "max_duration_seconds": None if current_user.has_active_premium() else FREE_MAX_DURATION_SECONDS,
+        }
+    )
+
+
+@app.route("/create-checkout-session", methods=["POST"])
+@login_required
+def create_checkout_session():
+    if not stripe or not STRIPE_SECRET_KEY or not STRIPE_PRICE_ID:
+        return jsonify({"error": "Stripe is not configured on the server yet."}), 500
+
+    customer_id = current_user.stripe_customer_id
+    if not customer_id:
+        customer = stripe.Customer.create(email=current_user.email)
+        customer_id = customer.id
+        current_user.stripe_customer_id = customer_id
+        db.session.commit()
+
+    checkout = stripe.checkout.Session.create(
+        mode="subscription",
+        customer=customer_id,
+        line_items=[{"price": STRIPE_PRICE_ID, "quantity": 1}],
+        success_url=url_for("stripe_success", _external=True) + "?session_id={CHECKOUT_SESSION_ID}",
+        cancel_url=url_for("upgrade", _external=True),
+    )
+    return jsonify({"sessionId": checkout.id})
+
+
+@app.route("/stripe/success")
+@login_required
+def stripe_success():
+    session_id = request.args.get("session_id")
+    if stripe and STRIPE_SECRET_KEY and session_id:
+        try:
+            session = stripe.checkout.Session.retrieve(session_id)
+            subscription_id = session.get("subscription")
+            if subscription_id:
+                subscription = stripe.Subscription.retrieve(subscription_id)
+                sync_user_subscription_from_stripe_subscription(subscription)
+        except Exception as exc:
+            app.logger.warning(f"Stripe success sync failed: {exc}")
+    flash("Subscription updated.")
+    return redirect(url_for("dashboard"))
+
+
+@app.route("/stripe/webhook", methods=["POST"])
+def stripe_webhook():
+    if not stripe or not STRIPE_SECRET_KEY or not STRIPE_WEBHOOK_SECRET:
+        return jsonify({"error": "Stripe not configured"}), 500
+
+    payload = request.data
+    sig_header = request.headers.get("Stripe-Signature", "")
+
+    try:
+        event = stripe.Webhook.construct_event(payload, sig_header, STRIPE_WEBHOOK_SECRET)
+    except Exception as exc:
+        return jsonify({"error": f"Invalid webhook: {exc}"}), 400
+
+    event_type = event.get("type")
+    data_obj = event.get("data", {}).get("object", {})
+
+    if event_type in {"customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted"}:
+        sync_user_subscription_from_stripe_subscription(data_obj)
+    elif event_type == "checkout.session.completed":
+        subscription_id = data_obj.get("subscription")
+        if subscription_id and stripe:
+            try:
+                subscription = stripe.Subscription.retrieve(subscription_id)
+                sync_user_subscription_from_stripe_subscription(subscription)
+            except Exception as exc:
+                app.logger.warning(f"Stripe checkout completion sync failed: {exc}")
+
+    return jsonify({"received": True})
+
+@app.route("/billing-portal", methods=["POST"])
+@login_required
+def billing_portal():
+    if not stripe or not STRIPE_SECRET_KEY:
+        return jsonify({"error": "Stripe is not configured on the server yet."}), 500
+    if not current_user.stripe_customer_id:
+        return jsonify({"error": "No Stripe customer found for this account."}), 400
+    try:
+        session = stripe.billing_portal.Session.create(
+            customer=current_user.stripe_customer_id,
+            return_url=url_for("dashboard", _external=True),
+        )
+        return jsonify({"url": session.url})
+    except Exception as exc:
+        app.logger.exception("Stripe billing portal creation failed")
+        return jsonify({"error": repr(exc)}), 400
+
 
 # --- eBook API routes ---
 @app.route('/ebooks', methods=['GET'])
@@ -162,6 +405,7 @@ def update_ebook(ebook_id):
 login_manager = LoginManager()
 login_manager.init_app(app)
 login_manager.login_view = 'login'
+login_manager.session_protection = "strong"
 
 @login_manager.user_loader
 def load_user(user_id):
@@ -213,6 +457,7 @@ def signup():
         last_name = request.form['last_name']
         email = request.form['email']
         password = request.form['password']
+        remember = request.form.get('remember') == 'on'
         # Only check if email is unique
         if User.query.filter_by(email=email).first():
             flash('Email already registered.')
@@ -223,7 +468,7 @@ def signup():
         db.session.add(user)
         db.session.commit()
         # Removed flash message for account creation
-        login_user(user)
+        login_user(user, remember=remember)
         return redirect(url_for('dashboard'))
     return render_template('signup.html')
 
@@ -232,9 +477,10 @@ def login():
     if request.method == 'POST':
         email = request.form['email']
         password = request.form['password']
+        remember = request.form.get('remember') == 'on'
         user = User.query.filter_by(email=email).first()
         if user and user.check_password(password):
-            login_user(user)
+            login_user(user, remember=remember)
             # Removed flash message for login success
             return redirect(url_for('dashboard'))
         else:
@@ -247,13 +493,11 @@ def login():
 def logout():
     logout_user()
     flash('You have been logged out.')
-    return redirect(url_for('login'))
+    return redirect(url_for('home'))
 
-# Example of a protected route
-@app.route('/dashboard')
-@login_required
-def dashboard():
-    return render_template('index.html')
+@app.route("/", methods=["GET"])
+def home():
+    return render_template("hero.html")
 
 # Cancel endpoint: mark a task as canceled
 @app.route('/cancel/<task_id>', methods=['POST'])
@@ -287,8 +531,9 @@ def progress_stream(task_id):
             time.sleep(0.5)
     return Response(generate(), mimetype='text/event-stream')
 
-@app.route("/", methods=["GET", "POST"])
-def index():
+@app.route("/dashboard", methods=["GET", "POST"])
+@login_required
+def dashboard():
     if request.method == "POST":
         # Generate unique task ID
         task_id = str(uuid.uuid4())
@@ -306,8 +551,18 @@ def index():
         # Validation
         if youtube_url and audio_file and audio_file.filename:
             return jsonify({'error': "Please provide either an audio file OR a YouTube link, not both."})
-        
 
+        if not youtube_url and not (audio_file and audio_file.filename):
+            return jsonify({'error': "Please upload an audio file or paste a YouTube link."})
+
+        source_type = "youtube" if youtube_url else "audio"
+        detected_duration_seconds = None
+
+        if youtube_url:
+            detected_duration_seconds = youtube_duration_seconds(youtube_url)
+            limit_error = enforce_plan_limits(current_user, source_type, detected_duration_seconds)
+            if limit_error:
+                return jsonify({"error": limit_error})
 
         # Handle file upload before threading (files can't be passed to threads)
         uploaded_filepath = None
@@ -315,6 +570,14 @@ def index():
             uploaded_filepath = os.path.join("uploads", audio_file.filename)
             os.makedirs("uploads", exist_ok=True)
             audio_file.save(uploaded_filepath)
+            detected_duration_seconds = ffprobe_duration_seconds(uploaded_filepath)
+            limit_error = enforce_plan_limits(current_user, source_type, detected_duration_seconds)
+            if limit_error:
+                try:
+                    os.remove(uploaded_filepath)
+                except OSError:
+                    pass
+                return jsonify({"error": limit_error})
 
 
         # Initialize progress tracking0
@@ -326,14 +589,30 @@ def index():
 
         # Start background processing
         thread = threading.Thread(target=process_audio_background, 
-                                args=(task_id, youtube_url, uploaded_filepath, instructions))
+                                args=(
+                                    task_id,
+                                    current_user.id,
+                                    source_type,
+                                    detected_duration_seconds,
+                                    youtube_url,
+                                    uploaded_filepath,
+                                    instructions,
+                                ))
         thread.start()
 
         # Return task ID to client
         return jsonify({'task_id': task_id})
-    return render_template("hero.html")
+    return render_template("index.html")
 
-def process_audio_background(task_id, youtube_url, uploaded_filepath, instructions):
+def process_audio_background(
+    task_id,
+    user_id,
+    source_type,
+    detected_duration_seconds,
+    youtube_url,
+    uploaded_filepath,
+    instructions,
+):
     def is_canceled():
         key = task_id + '_cancel'
         if USE_LOCAL_PROGRESS:
@@ -449,6 +728,15 @@ def process_audio_background(task_id, youtube_url, uploaded_filepath, instructio
             progress_data[task_id] = json.dumps(result_obj)
         else:
             r.set(task_id, json.dumps(result_obj))
+
+        with app.app_context():
+            usage = ProcessingUsage(
+                user_id=user_id,
+                source_type=source_type,
+                duration_seconds=detected_duration_seconds,
+            )
+            db.session.add(usage)
+            db.session.commit()
 
     except Exception as e:
         if USE_LOCAL_PROGRESS:
