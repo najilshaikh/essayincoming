@@ -122,13 +122,55 @@
                             <button type="button" class="settings-tab" data-tab="premium">Premium</button>
                         </nav>
                         <div class="settings-content">
-                            <form class="settings-panel is-active" data-panel="profile">
-                                <label>Display name</label>
-                                <input type="text" placeholder="Your name" />
+                            <form class="settings-panel is-active" data-panel="profile" id="profile-settings-form">
+                                <div class="settings-name-grid">
+                                    <div>
+                                        <label for="profile-first-name">First name</label>
+                                        <input
+                                            type="text"
+                                            id="profile-first-name"
+                                            value="{{ current_user.first_name or '' }}"
+                                            placeholder="First name"
+                                            autocomplete="given-name"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label for="profile-last-name">Last name</label>
+                                        <input
+                                            type="text"
+                                            id="profile-last-name"
+                                            value="{{ current_user.last_name or '' }}"
+                                            placeholder="Last name"
+                                            autocomplete="family-name"
+                                        />
+                                    </div>
+                                </div>
                                 <label>Email</label>
-                                <input type="email" placeholder="you@example.com" />
+                                <input
+                                    type="email"
+                                    id="profile-email"
+                                    placeholder="you@example.com"
+                                    value="{{ current_user.email }}"
+                                    autocomplete="email"
+                                />
+                                <p id="profile-settings-feedback" class="settings-feedback" aria-live="polite"></p>
+                                <div class="settings-danger-zone">
+                                    <h3>Delete account</h3>
+                                    <p>
+                                        This permanently removes your login, email, Stripe customer link, and saved notes for this account.
+                                    </p>
+                                    <label for="delete-account-password">Confirm with password</label>
+                                    <input
+                                        type="password"
+                                        id="delete-account-password"
+                                        placeholder="Enter your password"
+                                        autocomplete="off"
+                                    />
+                                    <p id="delete-account-error" class="settings-danger-feedback" aria-live="polite"></p>
+                                </div>
                                 <div class="settings-actions">
                                     <button type="submit">Save Profile</button>
+                                    <button type="button" id="delete-account-button" class="settings-danger-button">Delete account</button>
                                     <a href="/logout" class="settings-signout-button">Sign out</a>
                                 </div>
                             </form>

@@ -27,6 +27,14 @@ document.addEventListener('DOMContentLoaded', function() {
     const planNameEl = document.getElementById('plan-name');
     const planUsageEl = document.getElementById('plan-usage');
     const upgradeLink = document.getElementById('upgrade-link');
+    const profileSettingsForm = document.getElementById('profile-settings-form');
+    const profileFirstName = document.getElementById('profile-first-name');
+    const profileLastName = document.getElementById('profile-last-name');
+    const profileEmail = document.getElementById('profile-email');
+    const profileSettingsFeedback = document.getElementById('profile-settings-feedback');
+    const deleteAccountButton = document.getElementById('delete-account-button');
+    const deleteAccountPassword = document.getElementById('delete-account-password');
+    const deleteAccountError = document.getElementById('delete-account-error');
 
     const uploadOptions = document.getElementById('upload-options');
     const ebookEditor   = document.getElementById('ebook-editor');
@@ -104,6 +112,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function openSettings() {
         if (!overlay) return;
+        if (deleteAccountPassword) {
+            deleteAccountPassword.value = '';
+        }
+        if (deleteAccountError) {
+            deleteAccountError.textContent = '';
+        }
         overlay.classList.add('open');
         overlay.setAttribute('aria-hidden', 'false');
     }
@@ -132,6 +146,105 @@ document.addEventListener('DOMContentLoaded', function() {
             tab.classList.add('is-active');
             document.querySelector(`.settings-panel[data-panel="${target}"]`)?.classList.add('is-active');
         });
+    });
+
+    profileSettingsForm?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const firstName = profileFirstName?.value?.trim() || '';
+        const lastName = profileLastName?.value?.trim() || '';
+        const email = profileEmail?.value?.trim() || '';
+        const submitButton = profileSettingsForm.querySelector('button[type="submit"]');
+
+        if (profileSettingsFeedback) {
+            profileSettingsFeedback.textContent = '';
+            profileSettingsFeedback.classList.remove('is-success');
+        }
+
+        if (!firstName || !lastName || !email) {
+            if (profileSettingsFeedback) {
+                profileSettingsFeedback.textContent = 'First name, last name, and email are required.';
+            }
+            return;
+        }
+
+        const originalText = submitButton?.textContent;
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.textContent = 'Saving...';
+        }
+
+        try {
+            const res = await fetch('/account/profile', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    first_name: firstName,
+                    last_name: lastName,
+                    email
+                })
+            });
+            const data = await res.json();
+            if (!res.ok || data.error) {
+                throw new Error(data.error || 'Unable to save profile.');
+            }
+            if (profileFirstName) profileFirstName.value = data.first_name || firstName;
+            if (profileLastName) profileLastName.value = data.last_name || lastName;
+            if (profileEmail) profileEmail.value = data.email || email;
+            if (profileSettingsFeedback) {
+                profileSettingsFeedback.textContent = data.message || 'Profile updated.';
+                profileSettingsFeedback.classList.add('is-success');
+            }
+        } catch (err) {
+            if (profileSettingsFeedback) {
+                profileSettingsFeedback.textContent = err.message || 'Unable to save profile.';
+            }
+        } finally {
+            if (submitButton) {
+                submitButton.disabled = false;
+                submitButton.textContent = originalText;
+            }
+        }
+    });
+
+    deleteAccountButton?.addEventListener('click', async () => {
+        const password = deleteAccountPassword?.value?.trim() || '';
+        if (deleteAccountError) {
+            deleteAccountError.textContent = '';
+            deleteAccountError.classList.remove('is-success');
+        }
+        if (!password) {
+            if (deleteAccountError) {
+                deleteAccountError.textContent = 'Enter your password to delete this account.';
+            }
+            deleteAccountPassword?.focus();
+            return;
+        }
+        if (!window.confirm('Delete this account permanently? This removes your login, notes, and Stripe link.')) {
+            return;
+        }
+
+        const originalText = deleteAccountButton.textContent;
+        deleteAccountButton.disabled = true;
+        deleteAccountButton.textContent = 'Deleting...';
+
+        try {
+            const res = await fetch('/account/delete', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ password })
+            });
+            const data = await res.json();
+            if (!res.ok || data.error) {
+                throw new Error(data.error || 'Unable to delete this account.');
+            }
+            window.location.href = data.redirect_url || '/';
+        } catch (err) {
+            if (deleteAccountError) {
+                deleteAccountError.textContent = err.message || 'Unable to delete this account.';
+            }
+            deleteAccountButton.disabled = false;
+            deleteAccountButton.textContent = originalText;
+        }
     });
 
 

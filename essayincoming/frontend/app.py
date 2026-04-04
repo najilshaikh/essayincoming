@@ -46,7 +46,6 @@ print(f"🔑 Loading .env from: {env_path}")
 api_key = os.getenv('OPENAI_API_KEY')
 if api_key:
     print(f"🔑 API Key loaded: YES")
-    print(f"🔑 API Key starts with: {api_key[:20]}...")
 else:
     print(f"🔑 API Key loaded: NO - NOT FOUND!")
 
@@ -103,7 +102,7 @@ if db_url:
     if db_url.startswith('postgres://'):
         db_url = db_url.replace('postgres://', 'postgresql://', 1)
     app.config['SQLALCHEMY_DATABASE_URI'] = db_url
-    print(f"✅ Using PostgreSQL: {db_url}")
+    print("✅ Using PostgreSQL")
 else:
     # Use SQLite for local development if DATABASE_URL is not set
     sqlite_path = os.path.join(os.path.dirname(__file__), '..', 'local.db')
@@ -124,6 +123,25 @@ STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "").strip()
 
 if stripe and STRIPE_SECRET_KEY:
     stripe.api_key = STRIPE_SECRET_KEY
+
+
+def stripe_key_mode(key):
+    if key.startswith(("sk_live_", "pk_live_")):
+        return "live"
+    if key.startswith(("sk_test_", "pk_test_")):
+        return "test"
+    return None
+
+
+STRIPE_CONFIG_ERROR = None
+stripe_secret_mode = stripe_key_mode(STRIPE_SECRET_KEY)
+stripe_publishable_mode = stripe_key_mode(STRIPE_PUBLISHABLE_KEY)
+if stripe_secret_mode and stripe_publishable_mode and stripe_secret_mode != stripe_publishable_mode:
+    STRIPE_CONFIG_ERROR = (
+        f"Stripe is misconfigured: backend is using {stripe_secret_mode} mode while the browser is using "
+        f"{stripe_publishable_mode} mode. Update deployment env vars so both Stripe keys use the same mode."
+    )
+    app.logger.warning(STRIPE_CONFIG_ERROR)
 
 
 def ensure_schema_updates():
@@ -151,6 +169,8 @@ def ensure_schema_updates():
         add_user_column("subscription_expires_at", datetime_type)
         add_user_column("stripe_customer_id", "VARCHAR(255)")
         add_user_column("stripe_subscription_id", "VARCHAR(255)")
+        add_user_column("first_name", "VARCHAR(64)")
+        add_user_column("last_name", "VARCHAR(64)")
 
 
 with app.app_context():
@@ -253,6 +273,7 @@ def upgrade():
         "upgrade.html",
         stripe_publishable_key=STRIPE_PUBLISHABLE_KEY,
         stripe_price_id=STRIPE_PRICE_ID,
+        stripe_config_error=STRIPE_CONFIG_ERROR,
         is_premium=current_user.has_active_premium(),
         can_manage_billing=bool(current_user.stripe_customer_id),
     )
@@ -277,6 +298,8 @@ def subscription_status():
 def create_checkout_session():
     if not stripe or not STRIPE_SECRET_KEY or not STRIPE_PRICE_ID:
         return jsonify({"error": "Stripe is not configured on the server yet."}), 500
+    if STRIPE_CONFIG_ERROR:
+        return jsonify({"error": STRIPE_CONFIG_ERROR}), 500
 
     customer_id = current_user.stripe_customer_id
     if not customer_id:
@@ -357,6 +380,66 @@ def billing_portal():
     except Exception as exc:
         app.logger.exception("Stripe billing portal creation failed")
         return jsonify({"error": repr(exc)}), 400
+
+
+def delete_stripe_customer_data(user):
+    if not user.stripe_customer_id and not user.stripe_subscription_id:
+        return None
+    if not stripe or not STRIPE_SECRET_KEY:
+        return "Stripe billing is linked to this account, but Stripe is not configured on the server right now."
+
+    try:
+        if user.stripe_subscription_id:
+            stripe.Subscription.cancel(user.stripe_subscription_id)
+    except stripe.error.InvalidRequestError as exc:
+        if getattr(exc, "code", None) != "resource_missing":
+            app.logger.warning("Stripe subscription cancellation failed for user %s: %s", user.id, exc)
+            return "We couldn't cancel the Stripe subscription for this account yet. Please try again."
+    except Exception as exc:
+        app.logger.warning("Stripe subscription cancellation failed for user %s: %s", user.id, exc)
+        return "We couldn't cancel the Stripe subscription for this account yet. Please try again."
+
+    try:
+        if user.stripe_customer_id:
+            stripe.Customer.delete(user.stripe_customer_id)
+    except stripe.error.InvalidRequestError as exc:
+        if getattr(exc, "code", None) != "resource_missing":
+            app.logger.warning("Stripe customer deletion failed for user %s: %s", user.id, exc)
+            return "We couldn't remove the Stripe customer for this account yet. Please try again."
+    except Exception as exc:
+        app.logger.warning("Stripe customer deletion failed for user %s: %s", user.id, exc)
+        return "We couldn't remove the Stripe customer for this account yet. Please try again."
+
+    user.stripe_customer_id = None
+    user.stripe_subscription_id = None
+    user.is_premium = False
+    user.subscription_expires_at = None
+    return None
+
+
+@app.route("/account/delete", methods=["POST"])
+@login_required
+def delete_account():
+    payload = request.get_json(silent=True) or {}
+    password = (payload.get("password") or "").strip()
+    user = current_user._get_current_object()
+    if not password:
+        return jsonify({"error": "Enter your password to delete this account."}), 400
+    if not user.check_password(password):
+        return jsonify({"error": "Incorrect password."}), 400
+
+    stripe_error = delete_stripe_customer_data(user)
+    if stripe_error:
+        return jsonify({"error": stripe_error}), 502
+
+    user_id = user.id
+    Ebook.query.filter_by(user_id=user_id).delete(synchronize_session=False)
+    ProcessingUsage.query.filter_by(user_id=user_id).delete(synchronize_session=False)
+    db.session.delete(user)
+    db.session.commit()
+    logout_user()
+
+    return jsonify({"redirect_url": url_for("home")})
 
 
 # --- eBook API routes ---
@@ -464,9 +547,9 @@ except Exception as e:
 @app.route('/signup', methods=['GET', 'POST'])
 def signup():
     if request.method == 'POST':
-        first_name = request.form['first_name']
-        last_name = request.form['last_name']
-        email = request.form['email']
+        first_name = request.form['first_name'].strip()
+        last_name = request.form['last_name'].strip()
+        email = request.form['email'].strip()
         password = request.form['password']
         remember = request.form.get('remember') == 'on'
         # Only check if email is unique
@@ -474,7 +557,12 @@ def signup():
             flash('Email already registered.')
             return redirect(url_for('signup'))
         # Use email as username for authentication
-        user = User(username=email, email=email)  # username and email are both the email
+        user = User(
+            username=email,
+            email=email,
+            first_name=first_name,
+            last_name=last_name,
+        )  # username and email are both the email
         user.set_password(password)
         db.session.add(user)
         db.session.commit()
@@ -505,6 +593,40 @@ def logout():
     logout_user()
     flash('You have been logged out.')
     return redirect(url_for('home'))
+
+
+@app.route("/account/profile", methods=["POST"])
+@login_required
+def update_profile():
+    payload = request.get_json(silent=True) or {}
+    user = current_user._get_current_object()
+    first_name = (payload.get("first_name") or "").strip()
+    last_name = (payload.get("last_name") or "").strip()
+    email = (payload.get("email") or "").strip()
+
+    if not first_name or not last_name:
+        return jsonify({"error": "First and last name are required."}), 400
+    if not email:
+        return jsonify({"error": "Email is required."}), 400
+
+    existing_user = User.query.filter(User.email == email, User.id != user.id).first()
+    if existing_user:
+        return jsonify({"error": "That email address is already in use."}), 400
+
+    user.first_name = first_name
+    user.last_name = last_name
+    user.email = email
+    user.username = email
+    db.session.commit()
+
+    return jsonify(
+        {
+            "message": "Profile updated.",
+            "first_name": user.first_name,
+            "last_name": user.last_name,
+            "email": user.email,
+        }
+    )
 
 @app.route("/", methods=["GET"])
 def home():

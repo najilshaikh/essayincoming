@@ -311,6 +311,63 @@ Profile form
   height: 100%;
 }
 
+.settings-name-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.settings-feedback {
+  min-height: 1.2rem;
+  margin-top: 10px;
+  color: hsl(0, 100%, 84%);
+  font-size: 0.92rem;
+}
+
+.settings-feedback.is-success {
+  color: hsl(120, 66%, 74%);
+}
+
+.settings-danger-zone {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid hsl(0, 40%, 28%);
+  border-radius: 14px;
+  background: hsl(0, 32%, 12%);
+}
+
+.settings-danger-zone h3 {
+  margin: 0 0 8px;
+  color: hsl(0, 100%, 90%);
+}
+
+.settings-danger-zone p {
+  margin: 0 0 10px;
+  color: hsl(0, 30%, 82%);
+  line-height: 1.5;
+}
+
+.settings-danger-button {
+  border-color: hsl(0, 65%, 55%) !important;
+  background: hsl(0, 58%, 18%) !important;
+  color: hsl(0, 100%, 92%) !important;
+}
+
+.settings-danger-button:hover {
+  background: hsl(0, 58%, 24%) !important;
+}
+
+.settings-danger-feedback {
+  min-height: 1.2rem;
+  margin-top: 8px !important;
+  color: hsl(0, 100%, 84%);
+  font-size: 0.92rem;
+}
+
+.settings-danger-feedback.is-success {
+  color: hsl(120, 66%, 74%);
+}
+
 .settings-actions {
   margin-top: auto;
   display: flex;
@@ -602,6 +659,7 @@ textarea:focus {
     }
 
     .settings-layout { grid-template-columns: 1fr; }
+    .settings-name-grid { grid-template-columns: 1fr; }
     .settings-tabs { 
         border-right: 0; 
         border-bottom: 1px solid hsl(0,0%,20%); 

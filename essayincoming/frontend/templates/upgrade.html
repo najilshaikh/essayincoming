@@ -6,7 +6,7 @@
     <title>Upgrade to Premium</title>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-    {% if stripe_publishable_key %}
+    {% if stripe_publishable_key and not stripe_config_error %}
     <script src="https://js.stripe.com/v3/"></script>
     {% endif %}
     <style>
@@ -205,12 +205,12 @@
                 <div class="plan-badge">Premium active</div>
                 {% endif %}
                 <h2>Premium</h2>
-                <div class="price">&pound;X<span>/month</span></div>
+                <div class="price">&pound;9.99<span>/month</span></div>
                 <p class="plan-desc">Unlimited access</p>
 
                 <ul>
                     <li>Unlimited uploads</li>
-                    <li>No video length limits</li>
+                    <li>No audio length limits</li>
                     <li>Priority features</li>
                 </ul>
 
@@ -229,7 +229,9 @@
                 {% endif %}
                 <p id="billing-error" class="error"></p>
                 {% else %}
-                    {% if stripe_publishable_key %}
+                    {% if stripe_config_error %}
+                    <p style="color:#fecaca;font-weight:600;">{{ stripe_config_error }}</p>
+                    {% elif stripe_publishable_key %}
                     <button id="checkout-btn" class="btn primary" type="button">Continue with Stripe</button>
                     <p id="upgrade-error" class="error"></p>
                     {% else %}
