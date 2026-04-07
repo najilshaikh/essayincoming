@@ -26,10 +26,8 @@ body {
     background: var(--bg-main);
     color: var(--text-main);
     font-family: "Inter", system-ui, sans-serif;
-    opacity: 0;
-    transform: translateY(24px);
-    transition: opacity .6s cubic-bezier(.4,0,.2,1),
-                transform .6s cubic-bezier(.4,0,.2,1);
+    opacity: 1;
+    transform: none;
 }
 
 body.animated-in {
@@ -191,6 +189,8 @@ Profile form
 .overlay.open { display: flex; }
 
 .settings-modal {
+  display: flex;
+  flex-direction: column;
   width: min(820px, 92vw);
   max-height: 88vh;
   overflow: hidden;
@@ -214,7 +214,12 @@ Profile form
   cursor: pointer;
 }
 
-.settings-layout { display: grid; grid-template-columns: 180px 1fr; min-height: max-content; }
+.settings-layout {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  flex: 1;
+  min-height: 0;
+}
 .settings-tabs {
   border-right: 1px solid hsl(0,0%,20%);
   padding: 12px;
@@ -251,7 +256,11 @@ Profile form
   color: #fff;
 }
 
-.settings-content { padding: 18px; overflow: auto; }
+.settings-content {
+  min-height: 0;
+  padding: 18px;
+  overflow-y: auto;
+}
 .settings-panel { display: none; }
 .settings-panel.is-active { display: block; }
 
@@ -302,13 +311,13 @@ Profile form
 .settings-panel[data-panel="profile"].is-active {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  min-height: 100%;
 }
 
 .settings-panel[data-panel="security"].is-active {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  min-height: 100%;
 }
 
 .settings-name-grid {
@@ -382,7 +391,10 @@ Profile form
 .main-content {
     flex: 1;
     padding: 32px;
+    overflow: hidden;
+    height: 100vh;
 }
+
 
 /* ==========================
    UPLOAD CARD
@@ -534,73 +546,223 @@ textarea:focus {
 /* ==========================
    EDITOR
 ========================== */
-#quill-editor {
-    background: hsl(0,0%,10%);
-    border: 1px solid hsl(240,13%,26%);
-    border-radius: 8px;
-    min-height: 320px;
+.ebook-editor {
+    margin-top: 8px;
+    max-width: 70rem;
+    display:none;
+}
+#ebook-editor-content ::-webkit-scrollbar {
+    display: none;
+}
+.editor-shell {
+    width: clamp(42rem, 75vw, 72rem);
+    max-width: 75vw;
+    min-width: 50%
+    background: #111111;
+    border: 1px solid hsl(240, 10%, 20%);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
 }
 
-.ql-editor {
-    font-family: 'Inter', sans-serif;  /* Change to your preferred font */
-    color: hsl(0, 0%, 90%);                      /* Default text color */
-    font-size: 20px;                  /* Default font size */
-    line-height: 1.6;                 /* Line spacing */
-    letter-spacing: 0.5px;            /* Letter spacing */
-    /* Add more properties as needed, e.g., font-weight, text-align, etc. */
+.editor-toolbar {
+    position: fixed;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border: 2px solid hsl(240, 10%, 20%);
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0)),
+        hsl(0, 0%, 6%);
+    border-radius: 18px;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+}
+.editor-toolbar ::webkit-scrollbar {
+    display: none;
 }
 
-.ql-toolbar {
-    background: var(--bg-panel) !important;
-    border: 1px solid hsl(240,13%,26%) !important;
-    border-radius: 8px 8px 0 0;
+.editor-toolbar-button {
+    border: 1px solid hsl(240, 11%, 24%);
+    background: hsl(0, 0%, 10%);
+    color: hsl(0, 0%, 94%);
+    border-radius: 999px;
+    padding: 0.45rem 0.85rem;
+    font: inherit;
+    font-size: 0.92rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
-.ql-container {
-    border: 1px solid hsl(240,13%,26%) !important;
-    border-top: none !important;
-    border-radius: 0 0 8px 8px;
+.editor-toolbar-button:hover {
+    background: hsl(0, 0%, 16%);
+    border-color: hsl(240, 12%, 34%);
 }
 
-
-/* ==========================
-   TinyMCE
-========================== */
-
-.tox-tinymce {
-    border: none !important;
-    box-shadow: none !important;
+.editor-toolbar-button.is-active {
+    background: hsl(222, 70%, 58%);
+    border-color: hsl(222, 75%, 66%);
+    color: white;
 }
 
-.tox .tox-edit-area__iframe {
-    border: none !important;
+.editor-toolbar-button--sidebar {
+    padding: 0.4rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    display: none;
+    align-items: center;
+    justify-content: center;
 }
 
-.tox-tinymce {
-    border: none !important;
-    box-shadow: none !important;
-    background: transparent !important;
-    height: 90vh !important;
-    background-color: black;
-
+.editor-toolbar-button--sidebar img {
+    width: 1.4rem;
+    height: 1.4rem;
+    display: block;
 }
 
-.tox .tox-edit-area__iframe {
-    background: transparent !important;
+.editor-content {
+    min-height: 90vh;
+    width: 100%;
+    max-width: 100vw;
+    background:
+        radial-gradient(circle at top, rgba(59, 130, 246, 0.08), transparent 35%),
+        hsl(0, 0%, 4%);
+    padding: 1.25rem;
+    overflow-x: auto;
 }
 
-.tox .tox-toolbar,
-.tox .tox-toolbar__primary {
-    border: none !important;
+.editor-content--fallback {
+    width: 100%;
+    margin: 0 auto;
+    padding: 2.75rem 3rem;
+    background: #111111;
+    color: hsl(0, 0%, 94%);
+    font-size: 1.0rem;
+    line-height: 1.75;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    outline: none;
+    flex-wrap: nowrap;
+    overflow-y: auto;
+    position: relative;
+    scrollbar-width: thin;
+    max-height: calc(100vh - 130px); 
+    scrollbar-color: rgba(255,255,255,0.18) transparent;
+}
+.editor-content--fallback ::-webkit-scrollbar {
+    display: none;
+     width: 8px;
 }
 
-.tox:not(.tox-tinymce-inline) .tox-editor-header {
-    background: black;
+.editor-load-error {
+    max-width: 52rem;
+    margin: 0 auto;
+    padding: 1rem 1.25rem;
+    border: 1px solid hsl(0, 50%, 28%);
+    border-radius: 14px;
+    background: hsl(0, 35%, 11%);
+    color: hsl(0, 90%, 88%);
+}
+
+.ProseMirror {
+    min-height: calc(90vh - 3rem);
+    width: 100%;
+    max-width: 52rem;
+    margin: 0 auto;
+    padding: 2.75rem 3rem;
+    border-radius: 22px;
+    background: #111111;
+    color: hsl(0, 0%, 94%);
+    font-size: 1.05rem;
+    line-height: 1.75;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    outline: none;
+}
+
+.ProseMirror p {
+    margin: 0 0 1rem;
+}
+
+.ProseMirror h1,
+.ProseMirror h2,
+.ProseMirror h3 {
+    line-height: 1.2;
+    margin: 1.75rem 0 1rem;
+}
+
+.ProseMirror ul,
+.ProseMirror ol {
+    padding-left: 1.5rem;
+    margin: 0 0 1rem;
+}
+
+.ProseMirror a {
+    color: hsl(210, 100%, 72%);
+}
+
+.ProseMirror pre {
+    background: hsl(0, 0%, 7%);
+    color: hsl(0, 0%, 94%);
+    padding: 1rem 1.25rem;
+    border-radius: 14px;
+    overflow-x: auto;
+}
+
+.ProseMirror img {
+    max-width: 100%;
+    border-radius: 12px;
+    display: block;
+    margin: 1rem 0;
+}
+
+.ProseMirror table,
+.editor-content--fallback table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 36rem;
+    margin: 1.25rem 0;
+    table-layout: auto;
+}
+
+.ProseMirror th,
+.ProseMirror td,
+.editor-content--fallback th,
+.editor-content--fallback td {
+    border: 1px solid hsl(0, 0%, 42%);
+    padding: 0.75rem;
+    vertical-align: top;
+    white-space: normal;
+    min-width: 7.5rem;
+    word-break: break-word;
+}
+
+.ProseMirror th,
+.editor-content--fallback th {
+    background: hsl(0, 0%, 14%);
+}
+
+.ProseMirror .tableWrapper,
+.editor-content--fallback .tableWrapper {
+    width: 100%;
+    overflow-x: auto;
+    margin: 1.25rem 0;
+    border: 1px solid hsl(0, 0%, 32%);
+    border-radius: 14px;
+    background: hsl(0, 0%, 8%);
+    -webkit-overflow-scrolling: touch;
+}
+
+.ProseMirror .tableWrapper table,
+.editor-content--fallback .tableWrapper table {
+    margin: 0;
 }
 
 @media (min-width: 701px) {
-    .tox .tox-tbtn[aria-label="Show sidebar"],
-    .tox .tox-tbtn[title="Show sidebar"] {
+    .editor-toolbar-button--sidebar {
         display: none !important;
     }
 }
@@ -619,7 +781,7 @@ textarea:focus {
     }
 
     #upload-options {
-        margin: 3rem auto;
+        margin: 20px;
         padding: 1.5rem;
     }
 
@@ -637,7 +799,7 @@ textarea:focus {
         height: 44px;
         color: #fff;
         border-radius: 6px;
-        z-index: 1000;
+        z-index: 4;
         cursor: pointer;
         font-size: 1.5rem; /* arrow bigger */
         transition: transform 0.3s ease;
@@ -667,6 +829,21 @@ textarea:focus {
         height: max-content;
         flex: 1;
     }
+    .settings-modal {
+        height: 85vh;
+    }
+
+    .settings-layout {
+        height: 100%;
+        min-height: 0;
+    }
+
+    .settings-content {
+        min-height: 0;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
 
     .sidebar.open {
         transform: translateX(0);
@@ -674,23 +851,102 @@ textarea:focus {
 
     .main-content {
         height: var(--vh);
-        padding: 20px;
-    }
-    .tox-tinymce {
-        height: 80vh !important;
-    }
-
-    #ebook-editor-textarea {
-        min-height: calc(100vh - 100px); /* Adjust 100px for header/buttons if needed */
-        max-height: calc(100vh - 100px);
-        width: 100%;
-        border: none; /* optional: remove border */
-        padding: 0.5rem;
-        box-sizing: border-box;
+        padding: 0px;
     }
     #ebook-editor {
         margin: 0;
         max-width: 100%;
+        background-color: #111111;
+        margin-top: none;
+    }
+
+    .editor-shell {
+        width: 100%;
+        max-width: 100%;
+        border-radius: 18px;
+        border-left: 0;
+        border-right: 0;
+        border: none;
+    }
+
+    .editor-toolbar {
+        padding-top: 0.5rem;
+        gap: 0.5rem;
+        position: fixed;
+        margin: 0.5rem;
+        top: 5px;
+        left: 5px;
+        right: 5px;
+        z-index: 50;
+    }
+
+    .editor-toolbar-button--sidebar {
+        display: inline-flex;
+    }
+
+    .editor-content {
+        min-height: calc(100vh - 100px);
+        padding: 0.75rem;
+        overflow-x: hidden;
+    }
+
+    .ProseMirror {
+        min-height: calc(100vh - 185px);
+        width: 100%;
+        padding: 1.5rem 1.1rem 5rem;
+        border-radius: 18px;
+        font-size: 1rem;
+        max-width: 100%;
+        overflow-x: hidden;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    .editor-content--fallback {
+        width: 100%;
+        padding: 4rem 1.1rem 5rem;
+        font-size: 1rem;
+        max-width: 100%;
+        overflow-x: hidden;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    .editor-toolbar-button {
+        padding: 0.42rem 0.7rem;
+        font-size: 0.85rem;
+    }
+
+    .ProseMirror table,
+    .editor-content--fallback table {
+        font-size: 0.95rem;
+        width: 100% !important;
+        min-width: 0;
+        max-width: 100%;
+        table-layout: fixed;
+    }
+
+    .ProseMirror th,
+    .ProseMirror td,
+    .editor-content--fallback th,
+    .editor-content--fallback td {
+        min-width: 0;
+        width: auto;
+        padding: 0.55rem;
+        font-size: 0.9rem;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+    }
+
+    .ProseMirror .tableWrapper,
+    .editor-content--fallback .tableWrapper {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .ProseMirror table col,
+    .editor-content--fallback table col {
+        width: auto !important;
     }
 
     #sidebar-backdrop {
@@ -700,5 +956,6 @@ textarea:focus {
         display: none;
         z-index: 90;
     }
+
 
 }
