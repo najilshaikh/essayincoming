@@ -557,7 +557,7 @@ textarea:focus {
 .editor-shell {
     width: clamp(42rem, 75vw, 72rem);
     max-width: 75vw;
-    min-width: 50%
+    min-width: 50%;
     background: #111111;
     border: 1px solid hsl(240, 10%, 20%);
     border-radius: 18px;

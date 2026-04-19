@@ -37,14 +37,69 @@
             </div>
     </header>
     <main>
-        <section class="hero">
-            <h1 class="hero-title">Hear everything, miss nothing.</h1>
-            <p class="hero-desc">Stop choosing between paying attention in class and writing everything down.</p>
-            {% if current_user.is_authenticated %}
-            <a href="{{ url_for('dashboard') }}" class="get-started">Go to dashboard</a>
-            {% else %}
-            <a href="{{ url_for('signup') }}" class="get-started">Get started</a>
-            {% endif %}
+        <section class="hero hero-layout">
+            <div class="hero-copy">
+                <h1 class="hero-title">Hear everything, miss nothing.</h1>
+                <p class="hero-desc">Stop choosing between paying attention in class and writing everything down.</p>
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('dashboard') }}" class="get-started">Go to dashboard</a>
+                {% else %}
+                <a href="{{ url_for('signup') }}" class="get-started">Get started</a>
+                {% endif %}
+            </div>
+            <div class="hero-visual" aria-label="Example lesson summary">
+                <div class="hero-stack" aria-label="Generated notes preview carousel">
+                    <article class="hero-panel">
+                        <p class="hero-panel-label">Transcript</p>
+                        <h2 class="hero-panel-title">Biology 201</h2>
+                        <p class="hero-panel-text">A full lecture transcript preview with timestamps and a soft fade at the bottom so the card hints at more detail.</p>
+                        <div class="hero-panel-points">
+                            <span>Full capture</span>
+                            <span>Timestamped</span>
+                            <span>Searchable</span>
+                        </div>
+                        <div class="hero-panel-notes">
+                            <p><strong>00:03</strong> Cell theory explains that all living organisms are made of one or more cells, and that the cell is the most basic structural unit of life.</p>
+                            <p><strong>01:12</strong> The lecture then connects this to tissue specialization, showing how similar cells group together to perform a shared task inside an organ.</p>
+                            <p><strong>02:24</strong> A useful revision shortcut is to compare prokaryotic and eukaryotic cells by nucleus, membrane-bound organelles, and overall complexity.</p>
+                            <p><strong>03:41</strong> When you review later, the important part is not copying every sentence but being able to find the moment where each concept was explained.</p>
+                        </div>
+                    </article>
+                    <article class="hero-panel">
+                        <p class="hero-panel-label">Study Notes</p>
+                        <h2 class="hero-panel-title">Exam Review Sheet</h2>
+                        <p class="hero-panel-text">Condensed notes turn a long lecture into a cleaner study guide with the same stacked card treatment.</p>
+                        <div class="hero-panel-points">
+                            <span>Condensed</span>
+                            <span>Key facts</span>
+                            <span>Quick review</span>
+                        </div>
+                        <div class="hero-panel-notes">
+                            <p><strong>Main idea</strong> Cells are the foundational units of living systems and can only come from pre-existing cells.</p>
+                            <p><strong>Remember</strong> Prokaryotes are simpler and lack membrane-bound organelles, while eukaryotes are more complex.</p>
+                            <p><strong>Exam angle</strong> Compare structure, organization, and examples rather than memorizing isolated definitions.</p>
+                            <p><strong>Best use</strong> Review this version before class discussion, then jump into the full transcript only when you need more detail.</p>
+                        </div>
+                    </article>
+                    <article class="hero-panel">
+                        <p class="hero-panel-label">Flashcards</p>
+                        <h2 class="hero-panel-title">Recall Practice</h2>
+                        <p class="hero-panel-text">Another card can preview generated revision prompts so people can swipe sideways through different outputs.</p>
+                        <div class="hero-panel-points">
+                            <span>Q and A</span>
+                            <span>Active recall</span>
+                            <span>Fast prep</span>
+                        </div>
+                        <div class="hero-panel-notes">
+                            <p><strong>Q</strong> What are the three core ideas in cell theory?</p>
+                            <p><strong>A</strong> Living things are made of cells, cells are the basic unit of life, and cells come from existing cells.</p>
+                            <p><strong>Q</strong> What separates prokaryotic from eukaryotic cells most clearly?</p>
+                            <p><strong>A</strong> The presence of a nucleus and membrane-bound organelles in eukaryotes.</p>
+                        </div>
+                    </article>
+                    </div>
+                </div>
+            </div>
         </section>
         <!--section class="hero-demo">
             <div class="demo-audio">

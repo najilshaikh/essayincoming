@@ -113,7 +113,7 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db.init_app(app)
 
-FREE_MONTHLY_LIMIT = 15
+FREE_MONTHLY_LIMIT = 5
 FREE_MAX_DURATION_SECONDS = 60 * 60
 
 STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "").strip()
@@ -206,6 +206,46 @@ def monthly_usage_count(user_id):
     ).count()
 
 
+def display_name_for_email(user):
+    full_name = f"{(user.first_name or '').strip()} {(user.last_name or '').strip()}".strip()
+    return full_name or user.first_name or user.email
+
+
+def send_welcome_email(user):
+    subject = "Thank you for signing up for EssayIncoming!"
+    dashboard_url = url_for("dashboard", _external=True)
+    html_content = (
+        f"<p>Hi {display_name_for_email(user)},</p>"
+        "<p>Thanks for signing up for EssayIncoming.</p>"
+        f'<p><a href="{dashboard_url}">Open your dashboard</a></p>'
+    )
+    return send_email(user.email, subject, html_content)
+
+
+def send_premium_started_email(user):
+    subject = "Your Premium plan is active"
+    dashboard_url = url_for("dashboard", _external=True)
+    html_content = (
+        f"<p>Hi {display_name_for_email(user)},</p>"
+        "<p>Your Essay Incoming Premium plan is now active.</p>"
+        "<p>You now have unlimited uploads and longer media support.</p>"
+        f'<p><a href="{dashboard_url}">Open your dashboard</a></p>'
+    )
+    return send_email(user.email, subject, html_content)
+
+
+def send_premium_cancelled_email(user):
+    subject = "Your Premium plan has been cancelled"
+    upgrade_url = url_for("upgrade", _external=True)
+    html_content = (
+        f"<p>Hi {display_name_for_email(user)},</p>"
+        "<p>Your Essay Incoming Premium plan has been cancelled.</p>"
+        "<p>If you want, you can restart Premium any time from your account.</p>"
+        f'<p><a href="{upgrade_url}">Manage your plan</a></p>'
+    )
+    return send_email(user.email, subject, html_content)
+
+
 def ffprobe_duration_seconds(filepath):
     try:
         probe = subprocess.run(
@@ -243,7 +283,7 @@ def enforce_plan_limits(user, source_type, duration_seconds):
 
     used_this_month = monthly_usage_count(user.id)
     if used_this_month >= FREE_MONTHLY_LIMIT:
-        return "Free plan limit reached: 15 uploads/videos this month. Upgrade to Premium for unlimited usage."
+        return "Free plan limit reached: 5 uploads/videos this month. Upgrade to Premium for unlimited usage."
 
     return None
 
@@ -257,6 +297,7 @@ def sync_user_subscription_from_stripe_subscription(subscription):
     if not user:
         return
 
+    had_active_premium = user.has_active_premium()
     status = subscription.get("status")
     period_end_ts = subscription.get("current_period_end")
     expires_at = datetime.utcfromtimestamp(period_end_ts) if period_end_ts else None
@@ -264,6 +305,12 @@ def sync_user_subscription_from_stripe_subscription(subscription):
     user.subscription_expires_at = expires_at
     user.is_premium = status in {"active", "trialing", "past_due"}
     db.session.commit()
+    has_active_premium = user.has_active_premium()
+
+    if not had_active_premium and has_active_premium:
+        send_premium_started_email(user)
+    elif had_active_premium and not has_active_premium:
+        send_premium_cancelled_email(user)
 
 
 @app.route("/upgrade")
@@ -566,6 +613,8 @@ def signup():
         user.set_password(password)
         db.session.add(user)
         db.session.commit()
+        if not send_welcome_email(user):
+            app.logger.warning("Welcome email failed for user %s (%s)", user.id, user.email)
         # Removed flash message for account creation
         login_user(user, remember=remember)
         return redirect(url_for('dashboard'))
