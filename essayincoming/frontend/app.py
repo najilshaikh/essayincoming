@@ -76,7 +76,7 @@ import resend
 from itsdangerous import URLSafeTimedSerializer
 import yt_dlp
 from sqlalchemy import inspect, text
-from sqlalchemy.exc import ProgrammingError
+from sqlalchemy.exc import OperationalError, ProgrammingError
 
 try:
     import stripe
@@ -102,6 +102,12 @@ if db_url:
     if db_url.startswith('postgres://'):
         db_url = db_url.replace('postgres://', 'postgresql://', 1)
     app.config['SQLALCHEMY_DATABASE_URI'] = db_url
+    app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
+        # Check pooled Postgres connections before reuse so idle SSL sockets
+        # get replaced instead of failing in the middle of a request.
+        "pool_pre_ping": True,
+        "pool_recycle": int(os.getenv("SQLALCHEMY_POOL_RECYCLE", "300")),
+    }
     print("✅ Using PostgreSQL")
 else:
     # Use SQLite for local development if DATABASE_URL is not set
@@ -550,7 +556,17 @@ login_manager.session_protection = "strong"
 
 @login_manager.user_loader
 def load_user(user_id):
-    return db.session.get(User, int(user_id))
+    try:
+        return db.session.get(User, int(user_id))
+    except (TypeError, ValueError):
+        return None
+    except OperationalError:
+        db.session.remove()
+        app.logger.warning(
+            "Database connection dropped while loading user %s; cleared the session and treating the request as anonymous.",
+            user_id,
+        )
+        return None
 
 
 serializer = URLSafeTimedSerializer(app.secret_key or 'dev-secret-key')
