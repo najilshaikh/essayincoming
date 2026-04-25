@@ -440,18 +440,24 @@ nav a:hover {
   }
 
   .hero-panel:nth-child(1) {
+    filter: brightness(1);
+    filter: blur(0);
     left: 0;
     top: 0;
   }
 
   .hero-panel:nth-child(2) {
-    left: 86px;
+    filter: brightness(0.75);
+    filter: blur(0.50);    
+    left:25px;
     top: 14px;
     transform: scale(0.94);
   }
 
   .hero-panel:nth-child(3) {
-    left: 168px;
+    filter: brightness(0.50);
+    filter: blur(0.75);
+    left: 50px;
     top: 28px;
     transform: scale(0.88);
   }
