@@ -17,6 +17,10 @@ from dotenv import load_dotenv
 from pathlib import Path
 
 import base64
+# Load .env FIRST before anything else
+env_path = Path(__file__).parent.parent.parent / '.env'
+load_dotenv(dotenv_path=env_path, override=True)
+
 cookie_env_var = "COOKIE_ENV"
 vscode_root = Path(__file__).parent.parent  # This points to the vscode workspace root
 cookies_path = vscode_root / "cookies.txt"
@@ -36,10 +40,6 @@ else:
             print(f"Error decoding COOKIE_ENV: {e}")
     else:
         print(f"No cookies.txt found and COOKIE_ENV not set. YouTube downloads will fail.")
-
-# Load .env FIRST before anything else
-env_path = Path(__file__).parent.parent.parent / '.env'
-load_dotenv(dotenv_path=env_path, override=True)
 
 # Debug output
 print(f"🔑 Loading .env from: {env_path}")
