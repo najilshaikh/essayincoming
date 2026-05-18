@@ -3,6 +3,7 @@
 venv/
 env/
 ENV/
+settings.json
 
 # Python cache
 __pycache__/
