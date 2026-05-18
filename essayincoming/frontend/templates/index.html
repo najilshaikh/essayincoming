@@ -26,18 +26,29 @@
 
 </head>
 <body>
-    <button class="sidebar-toggle" id="sidebar-toggle" title="Show sidebar">
-        <span class="toggle-label">sidebar</span>
-        <svg width="24" height="24" viewBox="0 0 24 24">
-            <path fill="white" d="M10 17l5-5-5-5v10z"/>
-        </svg>
-    </button>
+    <header class="app-header">
+        <button class="sidebar-toggle" id="sidebar-toggle" title="Show notes" aria-label="Show notes">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-11Zm3 1V17h3V7.5H7Zm5 0V17h6V7.5h-6Z"/>
+            </svg>
+            <span class="toggle-label">Notes</span>
+        </button>
+        <a class="app-header-brand" href="/dashboard" aria-label="essayincoming home">essayincoming</a>
+    </header>
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
     <div class="container">
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-header" style="display:flex;align-items:center;justify-content:space-between;">
                 <h2 style="margin-top:0; color:hsl(0,0%,100%); font-size:1.3em;">My Notes</h2>
                 <button id="add-ebook-btn" title="Add new eBook">＋</button>
+            </div>
+            <div class="sidebar-search">
+                <input
+                    type="search"
+                    id="sidebar-search"
+                    placeholder="Search notes"
+                    aria-label="Search notes"
+                />
             </div>
             <div class="ebook-list-wrap">
                 <ul class="ebook-list">
@@ -53,7 +64,7 @@
 
         <main class="main-content">
             <div id="upload-options">
-                <h1>essayincoming</h1>
+                <!-- <h1>essayincoming</h1> -->
                 <form id="upload-form" method="POST" enctype="multipart/form-data" style="transition: opacity 0.4s;">
                     <label for="audio_file">Upload an audio file:</label>
                     <label for="audio_file" class="custom-upload-btn">Choose File</label>
@@ -104,19 +115,45 @@
                         <button type="button" class="editor-toolbar-button editor-toolbar-button--sidebar" id="editor-sidebar-button" title="Show sidebar" aria-label="Show sidebar">
                             <img src="{{ url_for('static', filename='icons/image.png') }}" alt="" />
                         </button>
-                        <button type="button" class="editor-toolbar-button" data-command="undo" title="Undo">Undo</button>
-                        <button type="button" class="editor-toolbar-button" data-command="redo" title="Redo">Redo</button>
-                        <button type="button" class="editor-toolbar-button" data-command="bold" title="Bold">B</button>
-                        <button type="button" class="editor-toolbar-button" data-command="italic" title="Italic">I</button>
-                        <button type="button" class="editor-toolbar-button" data-command="underline" title="Underline">U</button>
-                        <button type="button" class="editor-toolbar-button" data-command="bulletList" title="Bullet list">Bullets</button>
-                        <button type="button" class="editor-toolbar-button" data-command="orderedList" title="Numbered list">Numbers</button>
-                        <button type="button" class="editor-toolbar-button" data-command="alignLeft" title="Align left">Left</button>
-                        <button type="button" class="editor-toolbar-button" data-command="alignCenter" title="Align center">Center</button>
-                        <button type="button" class="editor-toolbar-button" data-command="alignRight" title="Align right">Right</button>
-                        <button type="button" class="editor-toolbar-button" data-command="link" title="Add link">Link</button>
-                        <button type="button" class="editor-toolbar-button" data-command="image" title="Insert image">Image</button>
-                        <button type="button" class="editor-toolbar-button" data-command="codeBlock" title="Code block">{ }</button>
+                        <button type="button" class="editor-toolbar-button" data-command="undo" title="Undo" aria-label="Undo">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+                        </button>
+                        <button type="button" class="editor-toolbar-button" data-command="redo" title="Redo" aria-label="Redo">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+                        </button>
+                        <button type="button" class="editor-toolbar-button" data-command="bold" title="Bold" aria-label="Bold">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h6.2a4 4 0 0 1 0 8H7z"/><path d="M7 13h7a4 4 0 0 1 0 8H7z"/></svg>
+                        </button>
+                        <button type="button" class="editor-toolbar-button" data-command="italic" title="Italic" aria-label="Italic">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h8"/><path d="M5 19h8"/><path d="m14 5-4 14"/></svg>
+                        </button>
+                        <button type="button" class="editor-toolbar-button" data-command="underline" title="Underline" aria-label="Underline">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v6a5 5 0 0 0 10 0V5"/><path d="M5 21h14"/></svg>
+                        </button>
+                        <button type="button" class="editor-toolbar-button" data-command="bulletList" title="Bullet list" aria-label="Bullet list">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+                        </button>
+                        <button type="button" class="editor-toolbar-button" data-command="orderedList" title="Numbered list" aria-label="Numbered list">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h11"/><path d="M10 12h11"/><path d="M10 18h11"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M3.8 14a2 2 0 1 1 3.4 1.4L4 19h4"/></svg>
+                        </button>
+                        <button type="button" class="editor-toolbar-button" data-command="alignLeft" title="Align left" aria-label="Align left">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M3 12h12"/><path d="M3 18h16"/></svg>
+                        </button>
+                        <button type="button" class="editor-toolbar-button" data-command="alignCenter" title="Align center" aria-label="Align center">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M5 18h14"/></svg>
+                        </button>
+                        <button type="button" class="editor-toolbar-button" data-command="alignRight" title="Align right" aria-label="Align right">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M9 12h12"/><path d="M5 18h16"/></svg>
+                        </button>
+                        <button type="button" class="editor-toolbar-button" data-command="link" title="Add link" aria-label="Add link">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2a5 5 0 0 0 7.1 7.1l1.1-1.1"/></svg>
+                        </button>
+                        <button type="button" class="editor-toolbar-button" data-command="image" title="Insert image" aria-label="Insert image">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 2-2 7 6"/><path d="M15 9h.01"/></svg>
+                        </button>
+                        <button type="button" class="editor-toolbar-button" data-command="codeBlock" title="Code block" aria-label="Code block">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 9-4 3 4 3"/><path d="m16 9 4 3-4 3"/><path d="m14 5-4 14"/></svg>
+                        </button>
                     </div>
                     <div id="ebook-editor-content" class="editor-content"></div>
                 </div>
@@ -214,5 +251,6 @@
         </main>
     </div>
     <script type="module" src="{{ url_for('static', filename='scripts/index.js') }}"></script>
+</body>
 </html>
 

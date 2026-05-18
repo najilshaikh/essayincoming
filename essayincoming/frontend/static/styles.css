@@ -10,6 +10,7 @@
     --text-muted: hsl(0, 0%, 70%);
     --accent: #6366f1;
     --accent-soft: rgba(99,102,241,0.25);
+    --app-header-height: 58px;
 }
 
 
@@ -42,8 +43,35 @@ button, input, select, textarea {
 /* ==========================
    LAYOUT
 ========================== */
+.app-header {
+    height: var(--app-header-height);
+    display: none;
+    align-items: center;
+    gap: 14px;
+    padding: 0 18px;
+    border-bottom: 1px solid hsl(240, 9%, 16%);
+    background:
+        linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0)),
+        hsl(240, 8%, 9%);
+}
+
+.app-header-brand {
+    color: hsl(0, 0%, 96%);
+    font-size: 0.98rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
 .container {
     display: flex;
+    min-height: 100vh;
+}
+
+body.ebook-showing .app-header {
+    display: none;
+}
+
+body.ebook-showing .container {
     min-height: 100vh;
 }
 
@@ -69,12 +97,33 @@ button, input, select, textarea {
 
 .sidebar-toggle {
     display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 12px;
+    color: hsl(0, 0%, 94%);
+    border: 1px solid hsl(240, 9%, 22%);
+    border-radius: 8px;
+    background: hsl(240, 7%, 12%);
+    cursor: pointer;
+    transition: background-color .2s, border-color .2s, transform .1s;
+    white-space: nowrap;
 }
+
+.sidebar-toggle:hover {
+    background: hsl(240, 7%, 16%);
+    border-color: hsl(240, 9%, 30%);
+}
+
+.sidebar-toggle:active {
+    transform: translateY(1px);
+}
+
 .toggle-label {
-    margin-left: 1em;
-    font-family: 'JetBrains Mono', Courier, monospace;
-    font-size: 0.75rem;   /* smaller text */
-    color: white;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: currentColor;
 }
 .sidebar {
     height: 100vh;
@@ -85,6 +134,10 @@ button, input, select, textarea {
     position: relative;
     display: flex;
     flex-direction: column;
+}
+
+body.ebook-showing .sidebar {
+    height: 100vh;
 }
 
 .sidebar h2 {
@@ -117,7 +170,23 @@ button, input, select, textarea {
     border: solid 2px hsl(0, 0%, 30%);
 }
 
+.sidebar-search {
+    padding: 6px 0px 12px;
+}
 
+.sidebar-search input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #444;
+    border-radius: 8px;
+    background: #1f1f1f;
+    color: white;
+    box-sizing: border-box;
+}
+
+.sidebar-search input::placeholder {
+    color: #999;
+}
 .ebook-list {
     flex: 1;
     list-style: none;
@@ -160,6 +229,14 @@ button, input, select, textarea {
 .ebook-list li:hover {
     background: hsl(240, 9%, 18%);
     border: solid 2px hsl(0, 0%, 30%);
+}
+
+.ebook-list li.ebook-list-empty,
+.ebook-list li.ebook-list-empty:hover {
+    color: var(--text-muted);
+    background: transparent;
+    border-color: transparent;
+    cursor: default;
 }
 
 .ebook-list-wrap {
@@ -395,6 +472,37 @@ Profile form
     height: 100vh;
 }
 
+body.ebook-showing .main-content {
+    height: 100vh;
+    overflow: hidden;
+}
+
+body.ebook-showing {
+    overflow: hidden;
+}
+
+html.ebook-showing,
+body.ebook-showing {
+    height: 100%;
+    overscroll-behavior: none;
+}
+
+body.ebook-showing #ebook-editor,
+body.ebook-showing .editor-shell {
+    height: 100%;
+}
+
+body.ebook-showing .editor-shell {
+    display: flex;
+    flex-direction: column;
+}
+
+body.ebook-showing .editor-content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
 
 /* ==========================
    UPLOAD CARD
@@ -591,12 +699,29 @@ textarea:focus {
     background: hsl(0, 0%, 10%);
     color: hsl(0, 0%, 94%);
     border-radius: 999px;
-    padding: 0.45rem 0.85rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 2.5rem;
     font: inherit;
     font-size: 0.92rem;
     line-height: 1;
     cursor: pointer;
     transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.editor-toolbar-button svg {
+    width: 1.2rem;
+    height: 1.2rem;
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 .editor-toolbar-button:hover {
@@ -611,7 +736,6 @@ textarea:focus {
 }
 
 .editor-toolbar-button--sidebar {
-    padding: 0.4rem;
     width: 2.5rem;
     height: 2.5rem;
     display: none;
@@ -626,7 +750,7 @@ textarea:focus {
 }
 
 .editor-content {
-    min-height: 90vh;
+    min-height: 0;
     width: 100%;
     max-width: 100vw;
     background:
@@ -650,7 +774,7 @@ textarea:focus {
     overflow-y: auto;
     position: relative;
     scrollbar-width: thin;
-    max-height: calc(100vh - 130px); 
+    max-height: 100vh;
     scrollbar-color: rgba(255,255,255,0.18) transparent;
 }
 .editor-content--fallback ::-webkit-scrollbar {
@@ -669,7 +793,7 @@ textarea:focus {
 }
 
 .ProseMirror {
-    min-height: calc(90vh - 3rem);
+    min-height: 0;
     width: 100%;
     max-width: 52rem;
     margin: 0 auto;
@@ -771,6 +895,17 @@ textarea:focus {
    MOBILE
 ========================== */
 @media (max-width: 700px) {
+    html.ebook-showing {
+        overflow: hidden;
+    }
+
+    body.ebook-showing {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        overflow: hidden;
+    }
+
     body.sidebar-open {
         overflow: hidden;
     }
@@ -785,39 +920,41 @@ textarea:focus {
         padding: 1.5rem;
     }
 
-    .sidebar-toggle {
-        background: var(--bg-main);
+    .app-header {
         display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 4px;
-        padding: 4px 8px;
-        position: fixed;
-        top: 16px;
-        left: 16px;
-        width: max-content;
-        height: 44px;
-        color: #fff;
-        border-radius: 6px;
-        z-index: 4;
-        cursor: pointer;
-        font-size: 1.5rem; /* arrow bigger */
-        transition: transform 0.3s ease;
-        white-space: nowrap;
+        position: sticky;
+        top: 0;
+        z-index: 110;
+        padding: 0 12px;
+    }
+
+    .app-header-brand {
+        margin-left: auto;
+        font-size: 0.92rem;
+    }
+
+    .sidebar-toggle {
+        display: flex;
     }
 
     .sidebar {
         position: fixed;
         left: 0;
-        top: 0;
-        height: 100dvh;
-        min-height: 100svh;
+        top: var(--app-header-height);
+        height: calc(100dvh - var(--app-header-height));
+        min-height: calc(100svh - var(--app-header-height));
         padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
         transform: translateX(-100%);
         transition: transform .3s ease;
         z-index: 100;
         overflow: hidden;
         display: flex;
+    }
+
+    body.ebook-showing .sidebar {
+        top: 0;
+        height: 100dvh;
+        min-height: 100svh;
     }
 
     .settings-layout { grid-template-columns: 1fr; }
@@ -850,14 +987,34 @@ textarea:focus {
     }
 
     .main-content {
-        height: var(--vh);
+        height: calc(100dvh - var(--app-header-height));
         padding: 0px;
+    }
+
+    body.ebook-showing .main-content {
+        height: 100dvh;
+        overflow: hidden;
     }
     #ebook-editor {
         margin: 0;
         max-width: 100%;
-        background-color: #111111;
+        background-color: transparent;
         margin-top: none;
+    }
+
+    body.ebook-showing #ebook-editor {
+        height: auto;
+        min-height: 0;
+        background: transparent;
+    }
+
+    body.ebook-showing .editor-shell {
+        display: contents;
+        height: auto;
+        min-height: 0;
+        background: transparent;
+        box-shadow: none;
+        overflow: visible;
     }
 
     .editor-shell {
@@ -877,6 +1034,7 @@ textarea:focus {
         top: 5px;
         left: 5px;
         right: 5px;
+        transform: translateY(var(--visual-viewport-top, 0px));
         z-index: 50;
     }
 
@@ -885,15 +1043,28 @@ textarea:focus {
     }
 
     .editor-content {
-        min-height: calc(100vh - 100px);
-        padding: 0.75rem;
+        min-height: 0;
+        padding: 0.75rem 0.75rem 5rem;
         overflow-x: hidden;
     }
 
+    body.ebook-showing .editor-content {
+        height: 100dvh;
+        padding: 5rem 0.75rem 5rem;
+        background: #111111;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    body.ebook-showing .ProseMirror {
+        border-radius: 0;
+        box-shadow: none;
+    }
+
     .ProseMirror {
-        min-height: calc(100vh - 185px);
+        min-height: 0;
         width: 100%;
-        padding: 1.5rem 1.1rem 5rem;
+        padding: 1.5rem 1.1rem 0.5rem;
         border-radius: 18px;
         font-size: 1rem;
         max-width: 100%;
@@ -904,7 +1075,7 @@ textarea:focus {
 
     .editor-content--fallback {
         width: 100%;
-        padding: 4rem 1.1rem 5rem;
+        padding: 5rem 1.1rem 3rem;
         font-size: 1rem;
         max-width: 100%;
         overflow-x: hidden;
@@ -913,7 +1084,10 @@ textarea:focus {
     }
 
     .editor-toolbar-button {
-        padding: 0.42rem 0.7rem;
+        width: 2.35rem;
+        height: 2.35rem;
+        flex-basis: 2.35rem;
+        padding: 0;
         font-size: 0.85rem;
     }
 

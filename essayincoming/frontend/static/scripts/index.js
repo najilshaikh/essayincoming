@@ -36,6 +36,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const editorContent = document.getElementById('ebook-editor-content');
     const editorToolbar = document.getElementById('editor-toolbar');
     const editorSidebarButton = document.getElementById('editor-sidebar-button');
+    const sidebarSearch = document.getElementById('sidebar-search');
 
     const sidebar = document.querySelector('.sidebar');
     const sidebarBackdrop = document.getElementById('sidebar-backdrop');
@@ -43,11 +44,27 @@ document.addEventListener('DOMContentLoaded', function() {
     const handle = document.querySelector('.sidebar-resize-handle');
 
     let currentEbookId = null;
+    let allEbooks = [];
     let isResizing = false;
     let saveTimeout;
     let suppressEditorSave = false;
 
     const toolbarButtons = editorToolbar ? editorToolbar.querySelectorAll('[data-command]') : [];
+
+    function updateVisualViewportOffset() {
+        const offsetTop = window.visualViewport ? window.visualViewport.offsetTop : 0;
+        document.documentElement.style.setProperty('--visual-viewport-top', `${Math.max(0, offsetTop)}px`);
+    }
+
+    updateVisualViewportOffset();
+    window.addEventListener('resize', updateVisualViewportOffset);
+    window.visualViewport?.addEventListener('resize', updateVisualViewportOffset);
+    window.visualViewport?.addEventListener('scroll', updateVisualViewportOffset);
+
+    function setEbookShowing(isShowing) {
+        document.body.classList.toggle('ebook-showing', isShowing);
+        document.documentElement.classList.toggle('ebook-showing', isShowing);
+    }
 
     function scheduleSave() {
         if (suppressEditorSave || !currentEbookId) return;
@@ -502,7 +519,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function updateFloatingToggle() {
         if (!sidebarToggle) return;
-        if (window.innerWidth <= 700 && !sidebar.classList.contains('open') && uploadOptions.style.display !== 'none') {
+        if (window.innerWidth <= 700 && !sidebar.classList.contains('open')) {
             sidebarToggle.style.display = 'flex';
         } else {
             sidebarToggle.style.display = 'none';
@@ -652,23 +669,84 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // ----- Fetch / Save eBooks -----
+    function normalizeSearchText(value) {
+        return (value || '').toString().toLowerCase().replace(/\s+/g, ' ').trim();
+    }
+
+    function isSubsequence(query, value) {
+        let queryIndex = 0;
+        for (let i = 0; i < value.length && queryIndex < query.length; i += 1) {
+            if (value[i] === query[queryIndex]) {
+                queryIndex += 1;
+            }
+        }
+        return queryIndex === query.length;
+    }
+
+    function scoreEbookForSearch(ebook, query) {
+        const title = normalizeSearchText(ebook.title);
+        if (!query) return 0;
+        if (!title) return -1;
+        if (title === query) return 1000;
+        if (title.startsWith(query)) return 900 - title.length;
+        if (title.includes(query)) return 800 - title.indexOf(query);
+
+        const titleWords = title.split(' ');
+        const queryWords = query.split(' ');
+        const matchedWords = queryWords.filter((queryWord) =>
+            titleWords.some((titleWord) => titleWord === queryWord || titleWord.startsWith(queryWord))
+        ).length;
+
+        if (matchedWords === queryWords.length) return 700 + matchedWords;
+        if (matchedWords > 0) return 500 + matchedWords;
+        if (isSubsequence(query, title)) return 250 - Math.max(0, title.length - query.length);
+        return -1;
+    }
+
+    function renderEbooks() {
+        const list = document.querySelector('.ebook-list');
+        if (!list) return;
+
+        const query = normalizeSearchText(sidebarSearch?.value);
+        const ebooksToRender = allEbooks
+            .map((ebook) => ({ ...ebook, searchScore: scoreEbookForSearch(ebook, query) }))
+            .filter((ebook) => !query || ebook.searchScore >= 0)
+            .sort((a, b) => {
+                if (query && b.searchScore !== a.searchScore) {
+                    return b.searchScore - a.searchScore;
+                }
+                return b.id - a.id;
+            });
+
+        list.innerHTML = '';
+
+        if (query && ebooksToRender.length === 0) {
+            const li = document.createElement('li');
+            li.className = 'ebook-list-empty';
+            li.textContent = 'No matching notes';
+            list.appendChild(li);
+            return;
+        }
+
+        ebooksToRender.forEach(ebook => {
+            const li = document.createElement('li');
+            li.textContent = ebook.title;
+            li.dataset.id = ebook.id;
+            li.onclick = () => selectEbook(ebook.id);
+            list.appendChild(li);
+        });
+    }
+
     function fetchEbooks() {
         fetch('/ebooks')
             .then(res => res.json())
             .then(ebooks => {
-                const list = document.querySelector('.ebook-list');
-                list.innerHTML = '';
-                ebooks
-                    .sort((a, b) => b.id - a.id)
-                    .forEach(ebook => {
-                        const li = document.createElement('li');
-                        li.textContent = ebook.title;
-                        li.dataset.id = ebook.id;
-                        li.onclick = () => selectEbook(ebook.id);
-                        list.appendChild(li);
-                    });
+                allEbooks = ebooks;
+                renderEbooks();
             });
     }
+
+    sidebarSearch?.addEventListener('input', renderEbooks);
 
     function saveEbookToDB(title, content) {
         fetch('/ebooks', {
@@ -684,6 +762,7 @@ document.addEventListener('DOMContentLoaded', function() {
             .then(ebook => {
                 uploadOptions.style.display = 'none';
                 ebookEditor.style.display = '';
+                setEbookShowing(true);
                 setEditorContent(ebook.content || '');
                 currentEbookId = id;
                 updateFloatingToggle();
@@ -700,6 +779,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!uploadOptions || !ebookEditor) return;
         uploadOptions.style.display = '';
         ebookEditor.style.display = 'none';
+        setEbookShowing(false);
         currentEbookId = null;
         updateFloatingToggle();
     }
@@ -767,6 +847,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                 progressContainer.style.display = 'none';
                                 uploadOptions.style.display = 'none';
                                 ebookEditor.style.display = '';
+                                setEbookShowing(true);
                                 setEditorContent(payload.result);
                                 saveEbookToDB(payload.ebook_title || 'New eBook', payload.result);
 

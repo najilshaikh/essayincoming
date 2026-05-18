@@ -96,6 +96,31 @@ app.config.update(
     SESSION_COOKIE_SECURE=cookie_secure,
     SESSION_COOKIE_SAMESITE="Lax",
 )
+
+
+def user_safe_processing_error(exc):
+    """Return a user-facing error without exposing provider internals."""
+    raw_message = str(exc).lower()
+    provider_code = str(getattr(exc, "code", "") or "").lower()
+    provider_type = str(getattr(exc, "type", "") or "").lower()
+    body = getattr(exc, "body", None)
+
+    if isinstance(body, dict):
+        error_body = body.get("error", body)
+        provider_code = provider_code or str(error_body.get("code", "") or "").lower()
+        provider_type = provider_type or str(error_body.get("type", "") or "").lower()
+
+    if (
+        "insufficient_quota" in {provider_code, provider_type}
+        or "insufficient_quota" in raw_message
+        or "exceeded your current quota" in raw_message
+    ):
+        return "We could not generate your notes right now because the AI service is temporarily unavailable. Please try again later."
+
+    if "rate limit" in raw_message or "429" in raw_message:
+        return "The AI service is busy right now. Please wait a minute and try again."
+
+    return "Something went wrong while creating your notes. Please try again."
 db_url = os.getenv('DATABASE_URL')
 if db_url:
     # Ensure compatibility with SQLAlchemy if using postgres://
@@ -937,10 +962,17 @@ def process_audio_background(
             db.session.commit()
 
     except Exception as e:
+        logging.exception(
+            "Background processing failed for task_id=%s user_id=%s source_type=%s",
+            task_id,
+            user_id,
+            source_type,
+        )
+        safe_error = user_safe_processing_error(e)
         if USE_LOCAL_PROGRESS:
-            progress_data[task_id] = json.dumps({'error': str(e), 'complete': True})
+            progress_data[task_id] = json.dumps({'error': safe_error, 'complete': True})
         else:
-            r.set(task_id, json.dumps({'error': str(e), 'complete': True}))
+            r.set(task_id, json.dumps({'error': safe_error, 'complete': True}))
 
 
 
