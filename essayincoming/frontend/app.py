@@ -144,7 +144,7 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db.init_app(app)
 
-FREE_MONTHLY_LIMIT = 5
+FREE_MONTHLY_LIMIT = 8
 FREE_MAX_DURATION_SECONDS = 60 * 60
 
 STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "").strip()
@@ -314,7 +314,7 @@ def enforce_plan_limits(user, source_type, duration_seconds):
 
     used_this_month = monthly_usage_count(user.id)
     if used_this_month >= FREE_MONTHLY_LIMIT:
-        return "Free plan limit reached: 5 uploads/videos this month. Upgrade to Premium for unlimited usage."
+        return f"Free plan limit reached: {FREE_MONTHLY_LIMIT} uploads/videos this month. Upgrade to Premium for unlimited usage."
 
     return None
 

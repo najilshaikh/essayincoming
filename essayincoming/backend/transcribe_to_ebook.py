@@ -194,7 +194,20 @@ def generate_ebook_content(transcript_text, user_instructions=None, video_title=
     else:
         title_instruction = "Try to identify the actual title or main topic from the transcript content and use that as your main heading instead of generic phrases like 'Notes on...'."
 
-    user_prompt = f"{title_instruction}\n\nCreate a well-structured summary of this transcript. Use proper heading hierarchy and write most content as paragraphs but also use bullet points. Also use bullet points for actual lists. Also make tables where necessary:\n\n{transcript_text}"
+    user_prompt = f"""{title_instruction}\n\n
+    Create detailed, descriptive study notes from this transcript, not a short summary.
+
+    Requirements:
+    - Preserve all important ideas, arguments, examples, definitions, steps, and explanations.
+    - Expand brief or unclear points into complete explanatory paragraphs.
+    - Aim for roughly 1,500 to 2,500 words when the transcript has enough substance.
+    - Use proper heading hierarchy with <h1>, <h2>, and <h3>.
+    - Write most content as rich paragraphs.
+    - Use bullet points only for actual lists, steps, pros/cons, features, or grouped takeaways.
+    - Add tables when comparing concepts, categories, timelines, or options.
+    - Do not invent facts that are not supported by the transcript.
+
+    Transcript:\n\n{transcript_text}"""
 
     # Append user instructions if provided
     if user_instructions and user_instructions.strip():
