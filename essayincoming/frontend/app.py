@@ -861,26 +861,38 @@ def process_audio_background(
         # Handle YouTube input
         video_title = None
         filepath = None
+        transcript = None
 
         if youtube_url:
             if is_canceled():
                 update_progress(0, "Canceled by user.")
                 return
-            update_progress(10, "Downloading from YouTube...")
-            try:
-                filepath, video_title = t.download_youtube_audio(youtube_url, progress_callback=update_progress)
-                if filepath is None:
+
+            if t.has_youtube_cookie_file():
+                update_progress(10, "Downloading from YouTube using cookies...")
+                try:
+                    filepath, video_title = t.download_youtube_audio(youtube_url, progress_callback=update_progress)
+                    if not filepath or not os.path.exists(filepath):
+                        filepath = None
+                        raise Exception("Cookie-based download did not return a valid audio file.")
+                except Exception as e:
+                    logging.exception("YouTube cookie download failed")
+                    update_progress(25, "Cookie download failed. Trying caption extraction...")
+            else:
+                update_progress(10, "No YouTube cookies found. Trying caption extraction...")
+
+            if not filepath:
+                try:
+                    transcript, caption_title = t.extract_youtube_subtitles(youtube_url, progress_callback=update_progress)
+                    video_title = video_title or caption_title
+                    update_progress(40, "Caption extraction complete.")
+                except Exception as e:
+                    logging.exception("Caption extraction failed")
                     if USE_LOCAL_PROGRESS:
-                        progress_data[task_id] = json.dumps({'error': "Download failed. Please check the YouTube URL or try again later.", 'complete': True})
+                        progress_data[task_id] = json.dumps({'error': "Could not download audio or extract captions. Please upload the audio or try a different video.", 'complete': True})
                     else:
-                        r.set(task_id, json.dumps({'error': "Download failed. Please check the YouTube URL or try again later.", 'complete': True}))
+                        r.set(task_id, json.dumps({'error': "Could not download audio or extract captions. Please upload the audio or try a different video.", 'complete': True}))
                     return
-            except Exception as e:
-                if USE_LOCAL_PROGRESS:
-                    progress_data[task_id] = json.dumps({'error': f"Download failed: {str(e)}", 'complete': True})
-                else:
-                    r.set(task_id, json.dumps({'error': f"Download failed: {str(e)}", 'complete': True}))
-                return
 
         # Handle uploaded file input
         elif uploaded_filepath:
@@ -890,30 +902,39 @@ def process_audio_background(
             update_progress(10, "Processing uploaded file...")
             filepath = uploaded_filepath
 
-        update_progress(15, "Preparing for transcription...")
-        if is_canceled():
-            update_progress(0, "Canceled by user.")
-            return
+        if transcript is None:
+            if filepath is None:
+                if USE_LOCAL_PROGRESS:
+                    progress_data[task_id] = json.dumps({'error': "No audio file available to transcribe.", 'complete': True})
+                else:
+                    r.set(task_id, json.dumps({'error': "No audio file available to transcribe.", 'complete': True}))
+                return
 
-        # Check file size
-        file_size = os.path.getsize(filepath)
-        if is_canceled():
-            update_progress(0, "Canceled by user.")
-            return
-        if file_size > 24 * 1024 * 1024:  # 24MB
-            update_progress(20, "Large file detected - preparing chunks...")
-        else:
-            update_progress(20, "Starting transcription...")
+            update_progress(15, "Preparing for transcription...")
+            if is_canceled():
+                update_progress(0, "Canceled by user.")
+                return
 
-        # Transcribe with progress updates
-        if is_canceled():
-            update_progress(0, "Canceled by user.")
-            return
-        transcript = transcribe_audio(filepath, lambda prog, status: (update_progress(prog, status), is_canceled() and (_ for _ in ()).throw(Exception("Canceled by user."))))
+            # Check file size
+            file_size = os.path.getsize(filepath)
+            if is_canceled():
+                update_progress(0, "Canceled by user.")
+                return
+            if file_size > 24 * 1024 * 1024:  # 24MB
+                update_progress(20, "Large file detected - preparing chunks...")
+            else:
+                update_progress(20, "Starting transcription...")
 
-        if is_canceled():
-            update_progress(0, "Canceled by user.")
-            return
+            # Transcribe with progress updates
+            if is_canceled():
+                update_progress(0, "Canceled by user.")
+                return
+            transcript = transcribe_audio(filepath, lambda prog, status: (update_progress(prog, status), is_canceled() and (_ for _ in ()).throw(Exception("Canceled by user."))))
+
+            if is_canceled():
+                update_progress(0, "Canceled by user.")
+                return
+
         update_progress(80, "Generating summary...")
 
         # Generate content (HTML)

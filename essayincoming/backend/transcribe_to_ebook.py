@@ -8,6 +8,8 @@ from ebooklib import epub
 import yt_dlp
 import subprocess
 import tempfile
+import glob
+import shutil
 import concurrent.futures
 import threading
 
@@ -313,6 +315,97 @@ def download_youtube_audio(youtube_url, output_folder="downloads", progress_call
         if progress_callback:
             progress_callback(10, f"Download failed: {str(e)}")
         return None, None
+
+
+def has_youtube_cookie_file():
+    project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    cookies_path = os.path.join(project_root, 'cookies.txt')
+    return os.path.exists(cookies_path)
+
+
+def _parse_subtitles_file(subtitle_path):
+    with open(subtitle_path, 'r', encoding='utf-8', errors='ignore') as f:
+        lines = f.readlines()
+
+    text_lines = []
+    ext = os.path.splitext(subtitle_path)[1].lower()
+    for line in lines:
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if ext == '.vtt':
+            if '-->' in stripped or stripped.startswith('WEBVTT') or stripped.startswith('NOTE'):
+                continue
+            if stripped.isdigit():
+                continue
+            text_lines.append(stripped)
+        elif ext == '.srt':
+            if stripped.isdigit() or '-->' in stripped:
+                continue
+            text_lines.append(stripped)
+        else:
+            text_lines.append(stripped)
+
+    return ' '.join(text_lines).strip()
+
+
+def extract_youtube_subtitles(youtube_url, output_folder='downloads', progress_callback=None, lang='en'):
+    """Extract subtitles from a YouTube URL and return plain transcript text."""
+    os.makedirs(output_folder, exist_ok=True)
+    temp_dir = tempfile.mkdtemp(prefix='yt_subs_', dir=output_folder)
+    ydl_opts = {
+        'skip_download': True,
+        'writesubtitles': True,
+        'writeautomaticsub': True,
+        'subtitleslangs': [lang],
+        'subtitlesformat': 'vtt',
+        'outtmpl': os.path.join(temp_dir, '%(id)s.%(ext)s'),
+        'quiet': True,
+        'no_warnings': True,
+    }
+
+    if progress_callback:
+        progress_callback(10, 'Checking captions for YouTube video...')
+
+    try:
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            info = ydl.extract_info(youtube_url, download=True)
+    except Exception as e:
+        shutil.rmtree(temp_dir, ignore_errors=True)
+        raise Exception(f"Caption extraction failed: {str(e)}")
+
+    if not info:
+        shutil.rmtree(temp_dir, ignore_errors=True)
+        raise Exception('Could not retrieve video metadata for captions.')
+
+    video_id = info.get('id')
+    subtitle_file = None
+    candidates = []
+    if video_id:
+        candidates.extend([
+            os.path.join(temp_dir, f"{video_id}.en.vtt"),
+            os.path.join(temp_dir, f"{video_id}.en.srt"),
+            os.path.join(temp_dir, f"{video_id}.vtt"),
+            os.path.join(temp_dir, f"{video_id}.srt"),
+        ])
+    candidates.extend(glob.glob(os.path.join(temp_dir, '*')))
+
+    for path in candidates:
+        if os.path.isfile(path) and os.path.splitext(path)[1].lower() in {'.vtt', '.srt'}:
+            subtitle_file = path
+            break
+
+    if not subtitle_file:
+        shutil.rmtree(temp_dir, ignore_errors=True)
+        raise Exception('No captions were found for this video.')
+
+    transcript = _parse_subtitles_file(subtitle_file)
+    shutil.rmtree(temp_dir, ignore_errors=True)
+
+    if not transcript:
+        raise Exception('Captions were downloaded but contained no text.')
+
+    return transcript, info.get('title', 'Unknown Video')
 
 
 def main_process(audio_path, instructions=None):
