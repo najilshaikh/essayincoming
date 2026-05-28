@@ -64,7 +64,9 @@ button, input, select, textarea {
 
 .container {
     display: flex;
+    flex-wrap: wrap;
     min-height: 100vh;
+    min-width: 0;
 }
 
 body.ebook-showing .app-header {
@@ -134,6 +136,28 @@ body.ebook-showing .container {
     position: relative;
     display: flex;
     flex-direction: column;
+}
+
+.sidebar-resize-handle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 10px;
+    height: 100%;
+    cursor: ew-resize;
+    background: transparent;
+    transition: background .2s ease;
+    z-index: 2;
+}
+
+.sidebar-resize-handle:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+@media (max-width: 700px) {
+    .sidebar-resize-handle {
+        display: none;
+    }
 }
 
 body.ebook-showing .sidebar {
@@ -467,6 +491,7 @@ Profile form
 ========================== */
 .main-content {
     flex: 1;
+    min-width: 0;
     padding: 32px;
     overflow: hidden;
     height: 100vh;
@@ -656,21 +681,52 @@ textarea:focus {
 ========================== */
 .ebook-editor {
     margin-top: 8px;
-    max-width: 70rem;
+    width: 100%;
+    max-width: min(90vw, 1120px);
     display:none;
 }
 #ebook-editor-content ::-webkit-scrollbar {
     display: none;
 }
 .editor-shell {
-    width: clamp(42rem, 75vw, 72rem);
-    max-width: 75vw;
-    min-width: 50%;
+    position: relative;
+    width: min(100%, 90vw);
+    max-width: 1120px;
+    min-width: 34rem;
     background: #111111;
     border: 1px solid hsl(240, 10%, 20%);
     border-radius: 18px;
     overflow: hidden;
     box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+}
+
+.editor-resize-handle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 12px;
+    height: 100%;
+    cursor: ew-resize;
+    background: transparent;
+    z-index: 5;
+}
+
+.editor-resize-handle:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+@media (max-width: 700px) {
+    .editor-resize-handle {
+        display: none;
+    }
+}
+
+@media print {
+    .ebook-editor,
+    .editor-shell {
+        width: 21cm;
+        max-width: 21cm;
+    }
 }
 
 .editor-toolbar {
@@ -690,8 +746,16 @@ textarea:focus {
     overflow-x: auto;
     flex-wrap: nowrap;
 }
-.editor-toolbar ::webkit-scrollbar {
-    display: none;
+
+@media (max-width: 700px) {
+    .editor-toolbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    .editor-toolbar::-webkit-scrollbar {
+        display: none;
+    }
 }
 
 .editor-toolbar-button {

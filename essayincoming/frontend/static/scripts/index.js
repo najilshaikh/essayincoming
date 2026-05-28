@@ -41,11 +41,14 @@ document.addEventListener('DOMContentLoaded', function() {
     const sidebar = document.querySelector('.sidebar');
     const sidebarBackdrop = document.getElementById('sidebar-backdrop');
     const sidebarToggle = document.getElementById('sidebar-toggle');
-    const handle = document.querySelector('.sidebar-resize-handle');
+    const sidebarHandle = document.querySelector('.sidebar-resize-handle');
+    const editorShell = document.querySelector('.editor-shell');
+    const editorHandle = document.querySelector('.editor-resize-handle');
 
     let currentEbookId = null;
     let allEbooks = [];
-    let isResizing = false;
+    let isResizingSidebar = false;
+    let isResizingEditor = false;
     let saveTimeout;
     let suppressEditorSave = false;
 
@@ -546,16 +549,34 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // ----- Sidebar resize -----
+    const sidebarWidthStorageKey = 'essayin_sidebar_width';
+    const editorWidthStorageKey = 'essayin_editor_width';
+
+    function loadSavedSidebarWidth() {
+        if (!sidebar || window.innerWidth <= 700) return;
+        const savedWidth = localStorage.getItem(sidebarWidthStorageKey);
+        if (!savedWidth) return;
+        const widthValue = parseInt(savedWidth, 10);
+        if (Number.isFinite(widthValue)) {
+            const clampedWidth = Math.max(160, Math.min(widthValue, 400));
+            sidebar.style.width = clampedWidth + 'px';
+        }
+    }
+
+    function saveSidebarWidth(width) {
+        localStorage.setItem(sidebarWidthStorageKey, String(width));
+    }
+
     function startResize(e) {
-        if (!sidebar.classList.contains('open') && window.innerWidth <= 768) return;
-        isResizing = true;
+        if (window.innerWidth <= 700) return;
+        isResizingSidebar = true;
         document.body.style.cursor = 'ew-resize';
         document.body.style.userSelect = 'none';
         e.preventDefault();
     }
 
     function resize(e) {
-        if (!isResizing) return;
+        if (!isResizingSidebar) return;
         e.preventDefault();
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
         const containerLeft = sidebar.parentElement.getBoundingClientRect().left;
@@ -565,21 +586,86 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function stopResize() {
-        if (!isResizing) return;
-        isResizing = false;
+        if (!isResizingSidebar) return;
+        isResizingSidebar = false;
         document.body.style.cursor = '';
         document.body.style.userSelect = '';
+        const currentWidth = parseInt(getComputedStyle(sidebar).width, 10);
+        if (Number.isFinite(currentWidth)) {
+            saveSidebarWidth(currentWidth);
+        }
     }
 
-    if (sidebar && handle) {
-        handle.addEventListener('mousedown', startResize);
+    function getEditorWidthBounds() {
+        const min = 544; // 34rem
+        const max = Math.min(1120, Math.floor(window.innerWidth * 0.9));
+        return { min, max };
+    }
+
+    function loadSavedEditorWidth() {
+        if (!editorShell || window.innerWidth <= 700) return;
+        const savedWidth = localStorage.getItem(editorWidthStorageKey);
+        if (!savedWidth) return;
+        const widthValue = parseInt(savedWidth, 10);
+        if (!Number.isFinite(widthValue)) return;
+        const { min, max } = getEditorWidthBounds();
+        editorShell.style.width = Math.max(min, Math.min(widthValue, max)) + 'px';
+    }
+
+    function saveEditorWidth(width) {
+        localStorage.setItem(editorWidthStorageKey, String(width));
+    }
+
+    function startEditorResize(e) {
+        if (window.innerWidth <= 700 || !editorShell) return;
+        isResizingEditor = true;
+        document.body.style.cursor = 'ew-resize';
+        document.body.style.userSelect = 'none';
+        e.preventDefault();
+    }
+
+    function resizeEditor(e) {
+        if (!isResizingEditor || !editorShell) return;
+        e.preventDefault();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const editorRect = editorShell.getBoundingClientRect();
+        const newWidth = clientX - editorRect.left;
+        const { min, max } = getEditorWidthBounds();
+        editorShell.style.width = Math.max(min, Math.min(newWidth, max)) + 'px';
+    }
+
+    function stopEditorResize() {
+        if (!isResizingEditor || !editorShell) return;
+        isResizingEditor = false;
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+        const currentWidth = parseInt(getComputedStyle(editorShell).width, 10);
+        if (Number.isFinite(currentWidth)) {
+            saveEditorWidth(currentWidth);
+        }
+    }
+
+    loadSavedSidebarWidth();
+    loadSavedEditorWidth();
+
+    if (sidebar && sidebarHandle) {
+        sidebarHandle.addEventListener('mousedown', startResize);
         document.addEventListener('mousemove', resize);
         document.addEventListener('mouseup', stopResize);
-
-        handle.addEventListener('touchstart', startResize, { passive: false });
+        sidebarHandle.addEventListener('touchstart', startResize, { passive: false });
         document.addEventListener('touchmove', resize, { passive: false });
         document.addEventListener('touchend', stopResize);
         document.addEventListener('touchcancel', stopResize);
+    }
+
+    if (editorShell && editorHandle) {
+        editorHandle.addEventListener('mousedown', startEditorResize);
+        document.addEventListener('mousemove', resizeEditor);
+        document.addEventListener('mouseup', stopEditorResize);
+        editorHandle.addEventListener('touchstart', startEditorResize, { passive: false });
+        document.addEventListener('touchmove', resizeEditor, { passive: false });
+        document.addEventListener('touchend', stopEditorResize);
+        document.addEventListener('touchcancel', stopEditorResize);
     }
 
     // ----- Placeholder animation -----
