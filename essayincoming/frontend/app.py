@@ -55,6 +55,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 #print("🔢 Python version:", sys.version)
 from flask import Flask, render_template, request, Response, jsonify, redirect, url_for, flash
 import json
+import requests
 
 import redis
 import logging
@@ -632,45 +633,155 @@ except Exception as e:
     r = None
     progress_data = {}
 
+SIGNUP_RATE_LIMIT = int(os.getenv("SIGNUP_RATE_LIMIT", "8"))
+SIGNUP_RATE_WINDOW = int(os.getenv("SIGNUP_RATE_WINDOW", "3600"))
+LOGIN_RATE_LIMIT = int(os.getenv("LOGIN_RATE_LIMIT", "15"))
+LOGIN_RATE_WINDOW = int(os.getenv("LOGIN_RATE_WINDOW", "600"))
+RECAPTCHA_SITE_KEY = os.getenv("RECAPTCHA_SITE_KEY", "").strip()
+RECAPTCHA_SECRET_KEY = os.getenv("RECAPTCHA_SECRET_KEY", "").strip()
+USE_RECAPTCHA = bool(RECAPTCHA_SITE_KEY and RECAPTCHA_SECRET_KEY)
+
+rate_limit_lock = threading.Lock()
+rate_limit_data = {}
+
+
+def get_client_ip():
+    forwarded = request.headers.get("X-Forwarded-For", "")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.remote_addr or "unknown"
+
+
+def redis_incr_with_expiry(key, window_seconds):
+    if not r:
+        return None
+    try:
+        value = r.incr(key)
+        if value == 1:
+            r.expire(key, window_seconds)
+        return int(value)
+    except Exception as exc:
+        app.logger.warning("Redis rate limit error: %s", exc)
+        return None
+
+
+def increment_rate_limit(key, window_seconds):
+    value = redis_incr_with_expiry(key, window_seconds)
+    if value is not None:
+        return value
+
+    now = time.time()
+    with rate_limit_lock:
+        entry = rate_limit_data.get(key)
+        if not entry or entry[1] < now:
+            rate_limit_data[key] = [1, now + window_seconds]
+            return 1
+        entry[0] += 1
+        return entry[0]
+
+
+def check_rate_limit(prefix, identifier, limit, window_seconds):
+    key = f"{prefix}:{identifier}"
+    count = increment_rate_limit(key, window_seconds)
+    return count > limit, count
+
+
+def verify_recaptcha(response, remoteip):
+    if not USE_RECAPTCHA:
+        return True
+    if not response:
+        return False
+    try:
+        verify_resp = requests.post(
+            "https://www.google.com/recaptcha/api/siteverify",
+            data={
+                "secret": RECAPTCHA_SECRET_KEY,
+                "response": response,
+                "remoteip": remoteip,
+            },
+            timeout=10,
+        )
+        data = verify_resp.json()
+        return data.get("success", False)
+    except Exception as exc:
+        app.logger.warning("reCAPTCHA verify failed: %s", exc)
+        return False
+
 @app.route('/signup', methods=['GET', 'POST'])
 def signup():
     if request.method == 'POST':
-        first_name = request.form['first_name'].strip()
-        last_name = request.form['last_name'].strip()
-        email = request.form['email'].strip()
-        password = request.form['password']
+        client_ip = get_client_ip()
+        blocked, signup_count = check_rate_limit("signup", client_ip, SIGNUP_RATE_LIMIT, SIGNUP_RATE_WINDOW)
+        if blocked:
+            flash('Too many signup attempts from your network. Please try again later.')
+            return redirect(url_for('signup'))
+
+        if request.form.get('website'):
+            flash('Bot submission blocked.')
+            return redirect(url_for('signup'))
+
+        if USE_RECAPTCHA:
+            recaptcha_response = request.form.get('g-recaptcha-response', '')
+            if not verify_recaptcha(recaptcha_response, client_ip):
+                flash('Please complete the captcha before signing up.')
+                return redirect(url_for('signup'))
+
+        first_name = request.form.get('first_name', '').strip()
+        last_name = request.form.get('last_name', '').strip()
+        email = request.form.get('email', '').strip()
+        password = request.form.get('password', '')
         remember = request.form.get('remember') == 'on'
-        # Only check if email is unique
+
+        if not first_name or not last_name or not email or not password:
+            flash('Please complete all signup fields.')
+            return redirect(url_for('signup'))
+
+        if len(password) < 8:
+            flash('Password must be at least 8 characters long.')
+            return redirect(url_for('signup'))
+
+        if '@' not in email or '.' not in email or ' ' in email:
+            flash('Enter a valid email address.')
+            return redirect(url_for('signup'))
+
+        if len(first_name) > 64 or len(last_name) > 64:
+            flash('First name and last name must be shorter than 65 characters.')
+            return redirect(url_for('signup'))
+
         if User.query.filter_by(email=email).first():
             flash('Email already registered.')
             return redirect(url_for('signup'))
-        # Use email as username for authentication
+
         user = User(
             username=email,
             email=email,
             first_name=first_name,
             last_name=last_name,
-        )  # username and email are both the email
+        )
         user.set_password(password)
         db.session.add(user)
         db.session.commit()
         if not send_welcome_email(user):
             app.logger.warning("Welcome email failed for user %s (%s)", user.id, user.email)
-        # Removed flash message for account creation
         login_user(user, remember=remember)
         return redirect(url_for('dashboard'))
-    return render_template('signup.html')
+    return render_template('signup.html', recaptcha_site_key=RECAPTCHA_SITE_KEY if USE_RECAPTCHA else None)
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        email = request.form['email']
-        password = request.form['password']
+        client_ip = get_client_ip()
+        blocked, login_count = check_rate_limit("login", client_ip, LOGIN_RATE_LIMIT, LOGIN_RATE_WINDOW)
+        if blocked:
+            flash('Too many login attempts. Please wait a few minutes and try again.')
+            return redirect(url_for('login'))
+
+        email = request.form.get('email', '').strip()
+        password = request.form.get('password', '')
         remember = request.form.get('remember') == 'on'
         user = User.query.filter_by(email=email).first()
         if user and user.check_password(password):
             login_user(user, remember=remember)
-            # Removed flash message for login success
             return redirect(url_for('dashboard'))
         else:
             flash('Invalid email or password.')

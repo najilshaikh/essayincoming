@@ -56,6 +56,11 @@
                 <input type="checkbox" name="remember" value="on">
                 Keep me signed in on this device
             </label>
+            <input type="text" name="website" autocomplete="off" tabindex="-1" style="position:absolute;left:-9999px;top:-9999px;opacity:0;pointer-events:none;" aria-hidden="true">
+            {% if recaptcha_site_key %}
+            <div class="g-recaptcha" data-sitekey="{{ recaptcha_site_key }}" style="margin-bottom:1rem;"></div>
+            <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+            {% endif %}
             <button class="signup-btn" type="submit">Create an account</button>
         </form>
         <div class="signin-link">Already have an account? <a href="/login">Sign in</a></div>
