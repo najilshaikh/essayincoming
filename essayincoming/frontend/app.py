@@ -640,6 +640,9 @@ LOGIN_RATE_WINDOW = int(os.getenv("LOGIN_RATE_WINDOW", "600"))
 RECAPTCHA_SITE_KEY = os.getenv("RECAPTCHA_SITE_KEY", "").strip()
 RECAPTCHA_SECRET_KEY = os.getenv("RECAPTCHA_SECRET_KEY", "").strip()
 USE_RECAPTCHA = bool(RECAPTCHA_SITE_KEY and RECAPTCHA_SECRET_KEY)
+print("USE_RECAPTCHA =", USE_RECAPTCHA)
+print("RECAPTCHA_SITE_KEY =", bool(RECAPTCHA_SITE_KEY))
+print("RECAPTCHA_SECRET_KEY =", bool(RECAPTCHA_SECRET_KEY))
 
 rate_limit_lock = threading.Lock()
 rate_limit_data = {}
