@@ -42,9 +42,9 @@
                 <h1 class="hero-title">Learn more, watch less.</h1>
                 <p class="hero-desc">Stop choosing between paying attention in class and writing everything down.</p>
                 {% if current_user.is_authenticated %}
-                <a href="{{ url_for('dashboard') }}" class="get-started">Go to dashboard</a>
+                <a href="{{ url_for('dashboard') }}" class="get-started">Continue learning</a>
                 {% else %}
-                <a href="{{ url_for('signup') }}" class="get-started">Get started</a>
+                <a href="{{ url_for('signup') }}" class="get-started">Start learning for free</a>
                 {% endif %}
             </div>
             <div class="hero-visual" aria-label="Example lesson summary">
