@@ -994,7 +994,7 @@ def process_audio_background(
     try:
         # Update progress callback
 
-                def write_task_data(data):
+        def write_task_data(data):
             data['owner_id'] = user_id
             task_store_set(task_id, data)
 
