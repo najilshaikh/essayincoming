@@ -53,7 +53,7 @@ import sys
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 #print("🐍 Running with:", sys.executable)
 #print("🔢 Python version:", sys.version)
-from flask import Flask, render_template, request, Response, jsonify, redirect, url_for, flash
+from flask import Flask, render_template, request, Response, jsonify, redirect, url_for, flash, abort
 import json
 import requests
 
@@ -215,8 +215,37 @@ class User(BaseUser, UserMixin):
 
 @app.route('/create_db')
 def create_db():
+    if os.getenv("ENABLE_CREATE_DB", "").lower() != "true":
+        abort(404)
     ensure_schema_updates()
     return 'Database tables created!'
+
+
+def task_store_get(task_id):
+    if USE_LOCAL_PROGRESS:
+        data_json = progress_data.get(task_id)
+    else:
+        data_json = r.get(task_id)
+    if not data_json:
+        return None
+    try:
+        return json.loads(data_json)
+    except ValueError:
+        return None
+
+
+def task_store_set(task_id, data):
+    if USE_LOCAL_PROGRESS:
+        progress_data[task_id] = json.dumps(data)
+    else:
+        r.set(task_id, json.dumps(data))
+
+
+def task_store_delete(task_id):
+    if USE_LOCAL_PROGRESS:
+        progress_data.pop(task_id, None)
+    else:
+        r.delete(task_id)
 
 
 def month_window_utc():
@@ -838,9 +867,13 @@ def home():
 
 # Cancel endpoint: mark a task as canceled
 @app.route('/cancel/<task_id>', methods=['POST'])
+@login_required
 def cancel_task(task_id):
+    task_data = task_store_get(task_id)
+    if not task_data or task_data.get('owner_id') != current_user.id:
+        abort(404)
     cancel_obj = {'canceled': True}
-    if 'USE_LOCAL_PROGRESS' in globals() and USE_LOCAL_PROGRESS:
+    if USE_LOCAL_PROGRESS:
         progress_data[task_id + '_cancel'] = json.dumps(cancel_obj)
     else:
         r.set(task_id + '_cancel', json.dumps(cancel_obj))
@@ -850,15 +883,16 @@ def cancel_task(task_id):
 progress_data = {}
 
 @app.route('/progress/<task_id>')
+@login_required
 def progress_stream(task_id):
+    task_data = task_store_get(task_id)
+    if not task_data or task_data.get('owner_id') != current_user.id:
+        abort(404)
+
     def generate():
         while True:
-            if USE_LOCAL_PROGRESS:
-                data_json = progress_data.get(task_id)
-            else:
-                data_json = r.get(task_id)
-            if data_json:
-                data = json.loads(data_json)
+            data = task_store_get(task_id)
+            if data:
                 yield f"data: {json.dumps(data)}\n\n"
                 if data.get('complete'):
                     break
@@ -917,11 +951,8 @@ def dashboard():
                 return jsonify({"error": limit_error})
 
 
-        # Initialize progress tracking0
-        if USE_LOCAL_PROGRESS:
-            progress_data[task_id] = json.dumps({'progress': 0, 'status': 'Starting...', 'complete': False})
-        else:
-            r.set(task_id, json.dumps({'progress': 0, 'status': 'Starting...', 'complete': False}))
+        # Initialize progress tracking
+        task_store_set(task_id, {'owner_id': current_user.id, 'progress': 0, 'status': 'Starting...', 'complete': False})
         logging.debug(f"Set task {task_id} in progress store (initial status)")
 
         # Start background processing
@@ -963,11 +994,12 @@ def process_audio_background(
     try:
         # Update progress callback
 
+                def write_task_data(data):
+            data['owner_id'] = user_id
+            task_store_set(task_id, data)
+
         def update_progress(progress, status):
-            if USE_LOCAL_PROGRESS:
-                progress_data[task_id] = json.dumps({'progress': progress, 'status': status, 'complete': False})
-            else:
-                r.set(task_id, json.dumps({'progress': progress, 'status': status, 'complete': False}))
+            write_task_data({'progress': progress, 'status': status, 'complete': False})
             logging.debug(f"Updated task {task_id} in progress store: progress={progress}, status={status}")
 
         update_progress(5, "Processing request...")
@@ -1002,10 +1034,7 @@ def process_audio_background(
                     update_progress(40, "Caption extraction complete.")
                 except Exception as e:
                     logging.exception("Caption extraction failed")
-                    if USE_LOCAL_PROGRESS:
-                        progress_data[task_id] = json.dumps({'error': "Could not download audio or extract captions. Please upload the audio or try a different video.", 'complete': True})
-                    else:
-                        r.set(task_id, json.dumps({'error': "Could not download audio or extract captions. Please upload the audio or try a different video.", 'complete': True}))
+                    write_task_data({'error': "Could not download audio or extract captions. Please upload the audio or try a different video.", 'complete': True})
                     return
 
         # Handle uploaded file input
@@ -1018,11 +1047,7 @@ def process_audio_background(
 
         if transcript is None:
             if filepath is None:
-                if USE_LOCAL_PROGRESS:
-                    progress_data[task_id] = json.dumps({'error': "No audio file available to transcribe.", 'complete': True})
-                else:
-                    r.set(task_id, json.dumps({'error': "No audio file available to transcribe.", 'complete': True}))
-                return
+                    write_task_data({'error': "No audio file available to transcribe.", 'complete': True})
 
             update_progress(15, "Preparing for transcription...")
             if is_canceled():
@@ -1082,10 +1107,7 @@ def process_audio_background(
             'result': ebook_html,  # Store HTML
             'ebook_title': ebook_title
         }
-        if USE_LOCAL_PROGRESS:
-            progress_data[task_id] = json.dumps(result_obj)
-        else:
-            r.set(task_id, json.dumps(result_obj))
+        write_task_data(result_obj)
 
         with app.app_context():
             usage = ProcessingUsage(
@@ -1104,44 +1126,32 @@ def process_audio_background(
             source_type,
         )
         safe_error = user_safe_processing_error(e)
-        if USE_LOCAL_PROGRESS:
-            progress_data[task_id] = json.dumps({'error': safe_error, 'complete': True})
-        else:
-            r.set(task_id, json.dumps({'error': safe_error, 'complete': True}))
+        write_task_data({'error': safe_error, 'complete': True})
 
 
 
 @app.route('/result/<task_id>')
+@login_required
 def get_result(task_id):
-    print(f"Debug - Result route called for task_id: {task_id}")
-    if USE_LOCAL_PROGRESS:
-        data_json = progress_data.get(task_id)
-    else:
-        data_json = r.get(task_id)
-    logging.debug(f"Fetched task {task_id} from progress store in get_result: {data_json}")
-    if data_json:
-        data = json.loads(data_json)
-        print(f"Debug - Task data: {data}")
-        if data.get('complete'):
-            if not USE_LOCAL_PROGRESS:
-                r.delete(task_id)
+    task_data = task_store_get(task_id)
+    if not task_data or task_data.get('owner_id') != current_user.id:
+        abort(404)
+    logging.debug(f"Fetched task {task_id} from progress store in get_result: {task_data}")
+    if task_data.get('complete'):
+        task_store_delete(task_id)
+        if 'result' in task_data:
+            print("Debug - Serving result for AJAX or viewer")
+            # If AJAX/fetch, return only the passage div
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.accept_mimetypes.best == 'application/json':
+                return f'<div id="passage-content" style="display:none;">{task_data["result"]}</div>'
             else:
-                progress_data.pop(task_id, None)
-            if 'result' in data:
-                print("Debug - Serving result for AJAX or viewer")
-                # If AJAX/fetch, return only the passage div
-                if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.accept_mimetypes.best == 'application/json':
-                    return f'<div id="passage-content" style="display:none;">{data["result"]}</div>'
-                else:
-                    return render_template("viewer.html", content=data['result'])
-            elif 'error' in data:
-                print("Debug - Serving error via index.html")
-                return render_template("index.html", error=data['error'])
-        else:
-            print("Debug - Task not complete yet")
-            return render_template("index.html", error="Processing not complete yet")
-    print("Debug - Task not found")
-    return render_template("index.html", error="Task not found or not complete")
+                return render_template("viewer.html", content=task_data['result'])
+        elif 'error' in task_data:
+            print("Debug - Serving error via index.html")
+            return render_template("index.html", error=task_data['error'])
+    else:
+        print("Debug - Task not complete yet")
+        return render_template("index.html", error="Processing not complete yet")
 
 
 @app.route('/forgot-password', methods=['GET', 'POST'])
