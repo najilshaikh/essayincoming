@@ -321,15 +321,23 @@ def ffprobe_duration_seconds(filepath):
 
 
 def youtube_duration_seconds(youtube_url):
-    try:
-        with yt_dlp.YoutubeDL({"quiet": True, "no_warnings": True}) as ydl:
-            info = ydl.extract_info(youtube_url, download=False)
-            duration = info.get("duration")
-            if duration is None:
-                return None
-            return int(duration)
-    except Exception:
-        return None
+    cookie_path = t.youtube_cookie_file()
+    attempts = [cookie_path, None] if cookie_path else [None]
+
+    for cookie_path in attempts:
+        ydl_opts = {"quiet": True, "no_warnings": True}
+        if cookie_path:
+            ydl_opts["cookiefile"] = cookie_path
+        try:
+            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                info = ydl.extract_info(youtube_url, download=False)
+            duration = info.get("duration") if info else None
+            if duration is not None:
+                return int(duration)
+        except Exception:
+            app.logger.warning("Could not read YouTube duration using %s", "cookies" if cookie_path else "no cookies", exc_info=True)
+
+    return None
 
 
 def enforce_plan_limits(user, source_type, duration_seconds):
@@ -337,7 +345,7 @@ def enforce_plan_limits(user, source_type, duration_seconds):
         return None
 
     if duration_seconds is None:
-        return "Could not verify media duration. Free plan requires files/videos under 90 minutes."
+        return "Could not verify video duration. Refresh YouTube cookies or try again later. Free plan requires videos under 90 minutes."
 
     if duration_seconds > FREE_MAX_DURATION_SECONDS:
         return "Free plan allows up to 90 minutes per file/video. Upgrade to Premium for longer media."
@@ -1014,27 +1022,31 @@ def process_audio_background(
                 update_progress(0, "Canceled by user.")
                 return
 
-            if t.has_youtube_cookie_file():
-                update_progress(10, "Downloading from YouTube using cookies...")
-                try:
-                    filepath, video_title = t.download_youtube_audio(youtube_url, progress_callback=update_progress)
-                    if not filepath or not os.path.exists(filepath):
-                        filepath = None
-                        raise Exception("Cookie-based download did not return a valid audio file.")
-                except Exception as e:
-                    logging.exception("YouTube cookie download failed")
-                    update_progress(25, "Cookie download failed. Trying caption extraction...")
-            else:
-                update_progress(10, "No YouTube cookies found. Trying caption extraction...")
+            update_progress(10, "Trying to download audio from YouTube...")
+            try:
+                filepath, video_title = t.download_youtube_audio(youtube_url, progress_callback=update_progress)
+                if not filepath or not os.path.exists(filepath):
+                    filepath = None
+                    update_progress(25, "Audio download failed. Trying caption extraction...")
+            except Exception:
+                logging.exception("YouTube audio download failed")
+                update_progress(25, "Audio download failed. Trying caption extraction...")
 
             if not filepath:
                 try:
                     transcript, caption_title = t.extract_youtube_subtitles(youtube_url, progress_callback=update_progress)
                     video_title = video_title or caption_title
                     update_progress(40, "Caption extraction complete.")
-                except Exception as e:
+                except Exception:
                     logging.exception("Caption extraction failed")
-                    write_task_data({'error': "Could not download audio or extract captions. Please upload the audio or try a different video.", 'complete': True})
+                    write_task_data({
+                        'error': (
+                            "We couldn't access audio or captions for this video. Check that the link is public and "
+                            "available in your region, refresh the YouTube cookies if it requires sign-in, or try "
+                            "another video. Some videos do not provide captions and may block automated access."
+                        ),
+                        'complete': True,
+                    })
                     return
 
         # Handle uploaded file input
@@ -1047,7 +1059,8 @@ def process_audio_background(
 
         if transcript is None:
             if filepath is None:
-                    write_task_data({'error': "No audio file available to transcribe.", 'complete': True})
+                write_task_data({'error': "No audio file available to transcribe.", 'complete': True})
+                return
 
             update_progress(15, "Preparing for transcription...")
             if is_canceled():

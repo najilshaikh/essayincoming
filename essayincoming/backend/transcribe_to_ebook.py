@@ -261,16 +261,17 @@ def save_as_EPUB(transcript_text, filename="Podscribe/backend/output/ebook.epub"
     except Exception as e:
         print("Failed to save as EPUB")
 
+def youtube_cookie_file():
+    project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    cookies_path = os.path.join(project_root, 'cookies.txt')
+    return cookies_path if os.path.isfile(cookies_path) else None
+
+
 def download_youtube_audio(youtube_url, output_folder="downloads", progress_callback=None):
     """Downloads audio from a YouTube URL and returns (filepath, video_title)."""
     try:
         os.makedirs(output_folder, exist_ok=True)
-        project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        print("project_root is ", project_root)
-        cookies_path = os.path.join(project_root, 'cookies.txt')
-        print("cookies_path is ", cookies_path)
-
-        ydl_opts = {
+        base_ydl_opts = {
             'format': 'bestaudio[abr<=64]/bestaudio/best',
             'outtmpl': os.path.join(output_folder, '%(title)s.%(ext)s'),
             'postprocessors': [{
@@ -280,19 +281,18 @@ def download_youtube_audio(youtube_url, output_folder="downloads", progress_call
             }],
         }
 
-        if os.path.exists(cookies_path):
-            ydl_opts['cookiefile'] = cookies_path
-            print(f"🍪 Using cookies from: {cookies_path}")
-        else:
-            print(f"⚠️ Warning: No cookies found (cookies.txt at {cookies_path})")
+        cookies_path = youtube_cookie_file()
+        attempts = [cookies_path, None, None] if cookies_path else [None, None, None]
+        last_error = None
 
-        max_retries = 3
-        for attempt in range(max_retries):
+        for attempt, cookie_path in enumerate(attempts):
             if progress_callback:
-                # Progress: 10 + attempt*2 (e.g. 10, 12, 14)
-                progress_callback(10 + attempt * 2, f"Attempt {attempt + 1} to download from YouTube...")
+                mode = "with cookies" if cookie_path else "without cookies"
+                progress_callback(10 + attempt * 2, f"Attempt {attempt + 1} to download from YouTube {mode}...")
             try:
-                print(f"Attempt {attempt + 1} to download: {youtube_url}")
+                ydl_opts = dict(base_ydl_opts)
+                if cookie_path:
+                    ydl_opts['cookiefile'] = cookie_path
                 with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                     info = ydl.extract_info(youtube_url, download=True)
                     filename = ydl.prepare_filename(info)
@@ -303,11 +303,12 @@ def download_youtube_audio(youtube_url, output_folder="downloads", progress_call
                         progress_callback(15, f"Download complete: {video_title}")
                     return audio_file, video_title
             except Exception as e:
-                print(f"Attempt {attempt + 1} failed: {str(e)}")
+                last_error = e
+                print(f"Attempt {attempt + 1} failed: {e}")
                 if progress_callback:
                     progress_callback(10 + attempt * 2 + 1, f"Download attempt {attempt + 1} failed. Retrying...")
-                if attempt == max_retries - 1:
-                    raise Exception(f"Failed to download after {max_retries} attempts. Last error: {str(e)}")
+                if attempt == len(attempts) - 1:
+                    raise RuntimeError(f"Failed to download after {len(attempts)} attempts. Last error: {last_error}") from last_error
                 import time
                 time.sleep(2)
     except Exception as e:
@@ -316,11 +317,8 @@ def download_youtube_audio(youtube_url, output_folder="downloads", progress_call
             progress_callback(10, f"Download failed: {str(e)}")
         return None, None
 
-
 def has_youtube_cookie_file():
-    project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    cookies_path = os.path.join(project_root, 'cookies.txt')
-    return os.path.exists(cookies_path)
+    return youtube_cookie_file() is not None
 
 
 def _parse_subtitles_file(subtitle_path):
@@ -353,59 +351,68 @@ def extract_youtube_subtitles(youtube_url, output_folder='downloads', progress_c
     """Extract subtitles from a YouTube URL and return plain transcript text."""
     os.makedirs(output_folder, exist_ok=True)
     temp_dir = tempfile.mkdtemp(prefix='yt_subs_', dir=output_folder)
-    ydl_opts = {
-        'skip_download': True,
-        'writesubtitles': True,
-        'writeautomaticsub': True,
-        'subtitleslangs': [lang],
-        'subtitlesformat': 'vtt',
-        'outtmpl': os.path.join(temp_dir, '%(id)s.%(ext)s'),
-        'quiet': True,
-        'no_warnings': True,
-    }
-
-    if progress_callback:
-        progress_callback(10, 'Checking captions for YouTube video...')
-
     try:
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            info = ydl.extract_info(youtube_url, download=True)
-    except Exception as e:
+        base_ydl_opts = {
+            'skip_download': True,
+            'writesubtitles': True,
+            'writeautomaticsub': True,
+            'subtitleslangs': [lang, f'{lang}.*', 'en.*', '.*'],
+            'subtitlesformat': 'vtt',
+            'outtmpl': os.path.join(temp_dir, '%(id)s.%(ext)s'),
+            'quiet': True,
+            'no_warnings': True,
+        }
+        cookies_path = youtube_cookie_file()
+        attempts = [cookies_path, None] if cookies_path else [None]
+        info = None
+        subtitle_file = None
+        extraction_errors = []
+
+        for cookie_path in attempts:
+            if progress_callback:
+                mode = "with cookies" if cookie_path else "without cookies"
+                progress_callback(10, f'Checking YouTube captions {mode}...')
+            ydl_opts = dict(base_ydl_opts)
+            if cookie_path:
+                ydl_opts['cookiefile'] = cookie_path
+            try:
+                with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                    info = ydl.extract_info(youtube_url, download=True)
+                if not info:
+                    extraction_errors.append(RuntimeError('Could not retrieve video metadata for captions.'))
+                    continue
+            except Exception as e:
+                extraction_errors.append(e)
+                continue
+
+            subtitle_files = [
+                path for path in glob.glob(os.path.join(temp_dir, '*'))
+                if os.path.isfile(path) and os.path.splitext(path)[1].lower() in {'.vtt', '.srt'}
+            ]
+            preferred_suffixes = (f'.{lang}.vtt', f'.{lang}.srt', '.en.vtt', '.en.srt')
+            subtitle_file = next(
+                (path for suffix in preferred_suffixes for path in subtitle_files if path.lower().endswith(suffix.lower())),
+                subtitle_files[0] if subtitle_files else None,
+            )
+            if subtitle_file:
+                break
+            extraction_errors.append(RuntimeError('No captions were found for this video.'))
+
+        if not info:
+            error = extraction_errors[-1] if extraction_errors else RuntimeError('Could not retrieve video metadata for captions.')
+            raise RuntimeError(f"Caption extraction failed after {len(attempts)} attempt(s): {error}") from error
+
+        if not subtitle_file:
+            error = extraction_errors[-1] if extraction_errors else RuntimeError('No captions were found for this video.')
+            raise RuntimeError(f"Caption extraction failed after {len(attempts)} attempt(s): {error}") from error
+
+        transcript = _parse_subtitles_file(subtitle_file)
+        if not transcript:
+            raise RuntimeError('Captions were downloaded but contained no text.')
+
+        return transcript, info.get('title', 'Unknown Video')
+    finally:
         shutil.rmtree(temp_dir, ignore_errors=True)
-        raise Exception(f"Caption extraction failed: {str(e)}")
-
-    if not info:
-        shutil.rmtree(temp_dir, ignore_errors=True)
-        raise Exception('Could not retrieve video metadata for captions.')
-
-    video_id = info.get('id')
-    subtitle_file = None
-    candidates = []
-    if video_id:
-        candidates.extend([
-            os.path.join(temp_dir, f"{video_id}.en.vtt"),
-            os.path.join(temp_dir, f"{video_id}.en.srt"),
-            os.path.join(temp_dir, f"{video_id}.vtt"),
-            os.path.join(temp_dir, f"{video_id}.srt"),
-        ])
-    candidates.extend(glob.glob(os.path.join(temp_dir, '*')))
-
-    for path in candidates:
-        if os.path.isfile(path) and os.path.splitext(path)[1].lower() in {'.vtt', '.srt'}:
-            subtitle_file = path
-            break
-
-    if not subtitle_file:
-        shutil.rmtree(temp_dir, ignore_errors=True)
-        raise Exception('No captions were found for this video.')
-
-    transcript = _parse_subtitles_file(subtitle_file)
-    shutil.rmtree(temp_dir, ignore_errors=True)
-
-    if not transcript:
-        raise Exception('Captions were downloaded but contained no text.')
-
-    return transcript, info.get('title', 'Unknown Video')
 
 
 def main_process(audio_path, instructions=None):
