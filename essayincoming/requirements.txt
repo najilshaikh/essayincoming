@@ -70,4 +70,5 @@ urllib3==2.8.0
 URLObject==3.0.0
 Werkzeug==3.1.9
 yt-dlp
+psycopg[binary]
 stripe==16.0.1
