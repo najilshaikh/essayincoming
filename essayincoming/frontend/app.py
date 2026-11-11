@@ -325,7 +325,7 @@ def youtube_duration_seconds(youtube_url):
     attempts = [cookie_path, None] if cookie_path else [None]
 
     for cookie_path in attempts:
-        ydl_opts = {"quiet": True, "no_warnings": True}
+        ydl_opts = {"quiet": True, "no_warnings": True, **t.youtube_network_opts()}
         if cookie_path:
             ydl_opts["cookiefile"] = cookie_path
         try:
@@ -338,6 +338,10 @@ def youtube_duration_seconds(youtube_url):
             app.logger.warning("Could not read YouTube duration using %s", "cookies" if cookie_path else "no cookies", exc_info=True)
 
     return None
+
+def youtube_network_opts():
+    proxy = os.getenv("YOUTUBE_PROXY")
+    return {"proxy": proxy} if proxy else {}
 
 
 def enforce_plan_limits(user, source_type, duration_seconds):

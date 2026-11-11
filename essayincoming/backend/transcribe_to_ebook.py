@@ -266,6 +266,9 @@ def youtube_cookie_file():
     cookies_path = os.path.join(project_root, 'cookies.txt')
     return cookies_path if os.path.isfile(cookies_path) else None
 
+def youtube_network_opts():
+    proxy = os.getenv("YOUTUBE_PROXY")
+    return {"proxy": proxy} if proxy else {}
 
 def download_youtube_audio(youtube_url, output_folder="downloads", progress_callback=None):
     """Downloads audio from a YouTube URL and returns (filepath, video_title)."""
@@ -290,7 +293,7 @@ def download_youtube_audio(youtube_url, output_folder="downloads", progress_call
                 mode = "with cookies" if cookie_path else "without cookies"
                 progress_callback(10 + attempt * 2, f"Attempt {attempt + 1} to download from YouTube {mode}...")
             try:
-                ydl_opts = dict(base_ydl_opts)
+                ydl_opts = {**base_ydl_opts, **youtube_network_opts()}
                 if cookie_path:
                     ydl_opts['cookiefile'] = cookie_path
                 with yt_dlp.YoutubeDL(ydl_opts) as ydl:
@@ -372,7 +375,7 @@ def extract_youtube_subtitles(youtube_url, output_folder='downloads', progress_c
             if progress_callback:
                 mode = "with cookies" if cookie_path else "without cookies"
                 progress_callback(10, f'Checking YouTube captions {mode}...')
-            ydl_opts = dict(base_ydl_opts)
+            ydl_opts = {**base_ydl_opts, **youtube_network_opts()}
             if cookie_path:
                 ydl_opts['cookiefile'] = cookie_path
             try:
