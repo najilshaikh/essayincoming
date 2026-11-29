@@ -343,9 +343,14 @@ def youtube_network_opts():
     proxy = os.getenv("YOUTUBE_PROXY")
     return {"proxy": proxy} if proxy else {}
 
+ADMIN_EMAILS = {e.strip().lower() for e in os.getenv("ADMIN_EMAILS", "").split(",") if e.strip()}
+
 
 def enforce_plan_limits(user, source_type, duration_seconds):
     if user.has_active_premium():
+        return None
+    
+    if user.email and user.email.lower() in ADMIN_EMAILS:
         return None
 
     if duration_seconds is None:
