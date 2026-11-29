@@ -351,6 +351,7 @@ def enforce_plan_limits(user, source_type, duration_seconds):
         return None
     
     if user.email and user.email.lower() in ADMIN_EMAILS:
+        print("ADMIN_EMAILS = TRUE")
         return None
 
     if duration_seconds is None:
